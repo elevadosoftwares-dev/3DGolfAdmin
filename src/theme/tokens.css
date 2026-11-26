@@ -1,0 +1,90 @@
+/*
+ * Semantic colour tokens, derived from the brand values in brand.css.
+ * Components use these (via Tailwind classes such as bg-primary, text-muted-foreground);
+ * nothing in the app should use a raw colour.
+ *
+ * You normally edit brand.css, not this file. Edit this file to change *how* the
+ * brand is applied (e.g. how light the soft badge backgrounds are).
+ *
+ * `color-mix(in oklab, A x%, B)` blends x% of A with the rest B, so every shade
+ * follows the brand colours automatically.
+ */
+
+/* ---------------------------------------------------------------- Light mode */
+:root {
+  color-scheme: light;
+
+  --background: var(--brand-light);
+  --foreground: var(--brand-surface);
+  --card: var(--brand-light);
+  --card-foreground: var(--brand-surface);
+  --popover: var(--brand-light);
+  --popover-foreground: var(--brand-surface);
+
+  /* Lime is too light for text on white, so light mode uses a deeper shade of it. */
+  --primary: color-mix(in oklab, var(--brand-primary) 65%, black);
+  --primary-foreground: var(--brand-light);
+  --secondary: color-mix(in oklab, var(--brand-primary) 14%, var(--brand-light));
+  --secondary-foreground: var(--brand-surface);
+  --muted: color-mix(in oklab, var(--brand-surface) 5%, var(--brand-light));
+  --muted-foreground: color-mix(in oklab, var(--brand-surface) 72%, var(--brand-light));
+  --accent: color-mix(in oklab, var(--brand-primary) 16%, var(--brand-light));
+  --accent-foreground: color-mix(in oklab, var(--brand-primary) 40%, black);
+
+  --destructive: color-mix(in oklab, var(--brand-danger) 90%, black);
+  --destructive-foreground: var(--brand-light);
+  --success: var(--primary);
+  --success-soft: color-mix(in oklab, var(--brand-primary) 18%, var(--brand-light));
+  --warning: color-mix(in oklab, var(--brand-warning) 55%, black);
+  --warning-soft: color-mix(in oklab, var(--brand-warning) 18%, var(--brand-light));
+
+  --border: color-mix(in oklab, var(--brand-surface) 13%, var(--brand-light));
+  --input: color-mix(in oklab, var(--brand-surface) 45%, var(--brand-light));
+  --ring: var(--primary);
+}
+
+/* ----------------------------------------------------------------- Dark mode */
+.dark {
+  color-scheme: dark;
+
+  --background: color-mix(in oklab, var(--brand-surface) 50%, var(--brand-dark));
+  --foreground: color-mix(in oklab, var(--brand-light) 94%, var(--brand-surface));
+  --card: var(--brand-surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--brand-surface);
+  --popover-foreground: var(--foreground);
+
+  --primary: var(--brand-primary);
+  --primary-foreground: var(--brand-dark);
+  --secondary: color-mix(in oklab, var(--brand-light) 10%, var(--brand-surface));
+  --secondary-foreground: var(--foreground);
+  --muted: color-mix(in oklab, var(--brand-light) 7%, var(--brand-surface));
+  --muted-foreground: color-mix(in oklab, var(--brand-light) 68%, var(--brand-surface));
+  --accent: color-mix(in oklab, var(--brand-primary) 16%, var(--brand-surface));
+  --accent-foreground: color-mix(in oklab, var(--brand-primary) 70%, var(--brand-light));
+
+  --destructive: color-mix(in oklab, var(--brand-danger) 70%, var(--brand-light));
+  --destructive-foreground: var(--brand-dark);
+  --success: var(--primary);
+  --success-soft: color-mix(in oklab, var(--brand-primary) 16%, var(--brand-surface));
+  --warning: var(--brand-warning);
+  --warning-soft: color-mix(in oklab, var(--brand-warning) 16%, var(--brand-surface));
+
+  --border: color-mix(in oklab, var(--brand-light) 12%, var(--brand-surface));
+  --input: color-mix(in oklab, var(--brand-light) 40%, var(--brand-surface));
+  --ring: var(--primary);
+}
+
+/* ------------------------------------- Sidebar: dark in both modes, like the website */
+:root,
+.dark {
+  --sidebar: var(--brand-dark);
+  --sidebar-foreground: color-mix(in oklab, var(--brand-light) 92%, var(--brand-dark));
+  --sidebar-muted-foreground: color-mix(in oklab, var(--brand-light) 66%, var(--brand-dark));
+  --sidebar-primary: var(--brand-primary);
+  --sidebar-primary-foreground: var(--brand-dark);
+  --sidebar-accent: var(--brand-surface);
+  --sidebar-accent-foreground: var(--brand-primary);
+  --sidebar-border: color-mix(in oklab, var(--brand-light) 14%, var(--brand-dark));
+  --sidebar-ring: var(--brand-primary);
+}

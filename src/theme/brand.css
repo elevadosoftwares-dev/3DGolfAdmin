@@ -1,0 +1,42 @@
+/*
+ * ============================================================================
+ *  3D GOLF BRAND: the one place to change the look of the admin panel.
+ * ============================================================================
+ *
+ *  Taken from https://3dgolfdecoded.com/ (lime green on black, Oxanium headings,
+ *  Roboto text).
+ *
+ *  Every colour in the app, in both light and dark mode, is derived from these
+ *  values in tokens.css. Change a value here and buttons, links, the sidebar,
+ *  badges, focus rings, toasts, etc. all update.
+ *
+ *  After changing a colour, run `npm test`: src/theme/theme.test.js checks that
+ *  all text stays readable (WCAG AA contrast) in both modes.
+ *
+ *  To change a font, also change its import in src/main.jsx
+ *  (npm packages from https://fontsource.org).
+ */
+:root {
+  /* Main brand colour: buttons, active menu items, highlights, links. */
+  --brand-primary: #95c624;
+
+  /* Darkest colour: sidebar, login background, dark-mode page background. */
+  --brand-dark: #000000;
+
+  /* Charcoal: dark-mode cards and panels; body text in light mode. */
+  --brand-surface: #1d1d1d;
+
+  /* Lightest colour: light-mode background; text on dark surfaces. */
+  --brand-light: #ffffff;
+
+  /* Status colours. Warning gold is from the website; red is a standard danger red. */
+  --brand-warning: #f4b502;
+  --brand-danger: #dc2626;
+
+  /* Fonts */
+  --brand-font-heading: 'Oxanium Variable', 'Oxanium', ui-sans-serif, system-ui, sans-serif;
+  --brand-font-body: 'Roboto Variable', 'Roboto', ui-sans-serif, system-ui, sans-serif;
+
+  /* Corner rounding of buttons, inputs and cards. */
+  --radius: 0.5rem;
+}
