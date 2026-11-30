@@ -62,6 +62,7 @@ const settingsSchema = z.object({
   type: z.enum(['video', 'document', 'text']),
   estimatedMinutes: minutesSchema,
   moduleId: z.string().uuid(),
+  isPreview: z.boolean(),
 })
 
 /**
@@ -74,6 +75,7 @@ function LessonSettings({ course, lesson, moduleId, lang, canEdit }) {
     type: lesson.type,
     estimatedMinutes: lesson.estimatedMinutes == null ? '' : String(lesson.estimatedMinutes),
     moduleId,
+    isPreview: Boolean(lesson.isPreview),
   }
   const {
     register,
@@ -90,12 +92,16 @@ function LessonSettings({ course, lesson, moduleId, lang, canEdit }) {
       changes.estimatedMinutes = toNumberOrNull(values.estimatedMinutes)
     }
     if (values.moduleId !== original.moduleId) changes.moduleId = values.moduleId
+    if (values.isPreview !== original.isPreview) changes.isPreview = values.isPreview
     if (Object.keys(changes).length === 0) return
     try {
       await save.mutateAsync(changes)
       toast.success('Lesson settings saved')
     } catch (error) {
-      handleFormError(error, { setError, fields: ['type', 'estimatedMinutes', 'moduleId'] })
+      handleFormError(error, {
+        setError,
+        fields: ['type', 'estimatedMinutes', 'moduleId', 'isPreview'],
+      })
     }
   }
 
@@ -162,6 +168,29 @@ function LessonSettings({ course, lesson, moduleId, lang, canEdit }) {
             )}
           />
         </FormField>
+        <Controller
+          control={control}
+          name="isPreview"
+          render={({ field }) => (
+            <div className="flex items-start gap-2 sm:col-span-2">
+              <Checkbox
+                id="lesson-settings-preview"
+                checked={field.value}
+                onCheckedChange={(v) => field.onChange(v === true)}
+                disabled={!canEdit}
+                aria-describedby="lesson-settings-preview-desc"
+                className="mt-0.5"
+              />
+              <div className="grid gap-0.5">
+                <Label htmlFor="lesson-settings-preview">Free preview</Label>
+                <span id="lesson-settings-preview-desc" className="text-sm text-muted-foreground">
+                  Anyone can watch this lesson on the course page before buying. Takes effect when
+                  the course is published again.
+                </span>
+              </div>
+            </div>
+          )}
+        />
       </fieldset>
       {canEdit && (
         <div>
@@ -635,7 +664,7 @@ export function LessonEditorSheet({ course, lessonId, lang, languages, onOpenCha
             <div className="grid gap-6 px-4 pb-8">
               <Section title="Settings" description="Shared by every language.">
                 <LessonSettings
-                  key={`${lesson.id}|${lesson.type}|${lesson.estimatedMinutes}|${module.id}`}
+                  key={`${lesson.id}|${lesson.type}|${lesson.estimatedMinutes}|${lesson.isPreview}|${module.id}`}
                   course={course}
                   lesson={lesson}
                   moduleId={module.id}

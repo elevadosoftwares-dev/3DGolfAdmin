@@ -240,6 +240,7 @@
  * @property {LessonType} type
  * @property {number} position
  * @property {number | null} estimatedMinutes
+ * @property {boolean} [isPreview] free preview on the public course page
  * @property {Record<string, LessonTranslation>} translations by language code
  */
 
