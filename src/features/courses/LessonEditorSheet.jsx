@@ -300,6 +300,7 @@ function LessonContent({ course, lesson, lang, langName, canEdit }) {
                   id="lesson-content-video"
                   kind="video"
                   preview
+                  language={lang}
                   disabled={!canEdit}
                   value={field.value}
                   onChange={field.onChange}
@@ -323,6 +324,7 @@ function LessonContent({ course, lesson, lang, langName, canEdit }) {
                   id="lesson-content-document"
                   kind="document"
                   preview
+                  language={lang}
                   disabled={!canEdit}
                   value={field.value}
                   onChange={field.onChange}
@@ -514,6 +516,7 @@ function LessonResources({ course, lesson, lang, canEdit }) {
         kind="document"
         kinds={['document', 'image', 'video']}
         title="Add a resource"
+        language={lang}
         onSelect={(asset) =>
           update([
             ...rows,
@@ -587,6 +590,7 @@ function LessonCaptions({ course, lesson, lang, languages, canEdit }) {
             <AssetField
               id={`caption-${row.languageCode}`}
               kind="caption"
+              language={row.languageCode}
               removable={false}
               disabled={!canEdit}
               value={row.asset}

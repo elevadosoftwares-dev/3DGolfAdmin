@@ -19,6 +19,13 @@ const ACTION_LABELS = {
   'role.created': 'Role created',
   'role.updated': 'Role renamed',
   'role.deleted': 'Role deleted',
+  'media.uploaded': 'File uploaded',
+  'media.updated': 'File renamed',
+  'media.moved': 'File moved',
+  'media.deleted': 'File deleted',
+  'media.folder_created': 'Folder created',
+  'media.folder_renamed': 'Folder renamed',
+  'media.folder_deleted': 'Folder deleted',
   'session.refresh_token_reuse': 'Refresh token reused (session ended)',
 }
 

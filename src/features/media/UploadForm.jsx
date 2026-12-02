@@ -7,7 +7,9 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ANY_MEDIA_ACCEPT, formatBytes, MEDIA_KINDS } from '@/lib/content'
+import { decodePlace, placeToApi } from '@/lib/mediaPlaces'
 import { useUploadMedia } from './hooks'
+import { PlaceSelect } from './PlaceSelect'
 
 const EXTENSIONS = {
   video: ['mp4', 'mov', 'webm', 'm4v'],
@@ -36,8 +38,13 @@ function guessKind(file) {
  * @param {(asset: import('@/api/types').MediaAsset) => void} props.onUploaded
  * @param {() => void} [props.onCancel]
  * @param {string} [props.idPrefix]
+ * @param {object} [props.destination] where the file is saved in the library
+ * @param {import('@/api/types').MediaTree | undefined} props.destination.tree
+ * @param {string} props.destination.value encoded place (`es`, `es/<folderId>`, `shared`)
+ * @param {(value: string) => void} props.destination.onChange
+ * @param {string[]} [props.destination.languages] only offer these languages (and `shared`)
  */
-export function UploadForm({ kind, onUploaded, onCancel, idPrefix = 'upload' }) {
+export function UploadForm({ kind, onUploaded, onCancel, idPrefix = 'upload', destination }) {
   const mutation = useUploadMedia()
   const inputRef = useRef(null)
   const abortRef = useRef(null)
@@ -78,6 +85,8 @@ export function UploadForm({ kind, onUploaded, onCancel, idPrefix = 'upload' }) 
         file,
         title: title.trim() || undefined,
         kind,
+        ...(destination &&
+          placeToApi(decodePlace(destination.value) ?? { language: 'shared', folderId: null })),
         onProgress: setProgress,
         signal: controller.signal,
       })
@@ -116,6 +125,21 @@ export function UploadForm({ kind, onUploaded, onCancel, idPrefix = 'upload' }) 
         <p className="text-sm text-muted-foreground wrap-anywhere">
           {file.name} · {formatBytes(file.size)}
         </p>
+      )}
+      {destination && (
+        <FormField
+          id={`${idPrefix}-place`}
+          label="Save in"
+          description="Each language has its own videos and files. Shared files can be used in every language."
+        >
+          <PlaceSelect
+            tree={destination.tree}
+            value={destination.value}
+            onChange={destination.onChange}
+            languages={destination.languages}
+            disabled={uploading}
+          />
+        </FormField>
       )}
       <FormField
         id={`${idPrefix}-title`}

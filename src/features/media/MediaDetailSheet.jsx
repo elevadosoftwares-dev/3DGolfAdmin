@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Download, Trash2 } from 'lucide-react'
+import { Download, FolderInput, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { ErrorCodes, toApiError } from '@/api/errors'
 import { Can } from '@/auth/Can'
@@ -20,16 +20,17 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatBytes, MEDIA_KINDS } from '@/lib/content'
 import { toastApiError } from '@/lib/formErrors'
+import { languageLabel, languageOf, placeLabel } from '@/lib/mediaPlaces'
 import { Permissions } from '@/lib/permissions'
 import { usePermission } from '@/auth/usePermission'
 import { AssetPreview } from './AssetPreview'
-import { useDeleteMedia, useMediaAsset, useRenameMedia } from './hooks'
+import { useDeleteMedia, useMediaAsset, useUpdateMedia } from './hooks'
 
 const USED_AS = { video: 'Video', document: 'PDF', resource: 'Resource', caption: 'Captions' }
 
 /** @param {{ asset: import('@/api/types').MediaAssetDetail }} props */
 function RenameForm({ asset }) {
-  const mutation = useRenameMedia()
+  const mutation = useUpdateMedia()
   const [title, setTitle] = useState(asset.title ?? '')
   const changed = title.trim() !== (asset.title ?? '')
 
@@ -61,8 +62,8 @@ function RenameForm({ asset }) {
   )
 }
 
-/** @param {{ usage: import('@/api/types').MediaUsage }} props */
-function Usage({ usage }) {
+/** @param {{ usage: import('@/api/types').MediaUsage, tree?: import('@/api/types').MediaTree }} props */
+function Usage({ usage, tree }) {
   const empty =
     usage.lessons.length === 0 && usage.courseCovers.length === 0 && usage.publishedVersions === 0
   if (empty) return <p className="text-sm text-muted-foreground">Not used by any course.</p>
@@ -82,7 +83,10 @@ function Usage({ usage }) {
           <Link className="touch-target text-primary hover:underline" to={`/courses/${l.courseId}`}>
             {l.courseSlug}
           </Link>{' '}
-          <span className="text-muted-foreground">({l.languageCode.toUpperCase()} draft)</span>
+          <span className="text-muted-foreground">
+            ({languageLabel(tree, l.languageCode)} draft
+            {l.captionLanguageCode && `, ${languageLabel(tree, l.captionLanguageCode)} subtitles`})
+          </span>
         </li>
       ))}
       {usage.publishedVersions > 0 && (
@@ -96,10 +100,11 @@ function Usage({ usage }) {
 }
 
 /**
- * Details of one file: preview, title, where it is used, delete.
- * @param {{ assetId: string | null, onOpenChange: (open: boolean) => void }} props
+ * Details of one file: preview, title, where it is in the library and where it is used,
+ * move, delete.
+ * @param {{ assetId: string | null, onOpenChange: (open: boolean) => void, tree?: import('@/api/types').MediaTree, onMove?: (asset: import('@/api/types').MediaAsset) => void }} props
  */
-export function MediaDetailSheet({ assetId, onOpenChange }) {
+export function MediaDetailSheet({ assetId, onOpenChange, tree, onMove }) {
   const { data: asset, isPending, isError, error, refetch } = useMediaAsset(assetId)
   const canManage = usePermission(Permissions.COURSES_MANAGE)
   const deletion = useDeleteMedia()
@@ -142,6 +147,13 @@ export function MediaDetailSheet({ assetId, onOpenChange }) {
             <>
               <AssetPreview asset={asset} />
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+                <dt className="text-muted-foreground">Saved in</dt>
+                <dd className="min-w-0 wrap-anywhere">
+                  {placeLabel(tree, {
+                    language: languageOf(asset.languageCode),
+                    folderId: asset.folder?.id ?? null,
+                  })}
+                </dd>
                 <dt className="text-muted-foreground">File name</dt>
                 <dd className="min-w-0 wrap-anywhere">{asset.originalName}</dd>
                 <dt className="text-muted-foreground">Type</dt>
@@ -158,11 +170,16 @@ export function MediaDetailSheet({ assetId, onOpenChange }) {
                     <Download aria-hidden="true" /> Open file
                   </a>
                 </Button>
+                {canManage && onMove && (
+                  <Button variant="outline" size="sm" onClick={() => onMove(asset)}>
+                    <FolderInput aria-hidden="true" /> Move
+                  </Button>
+                )}
               </div>
               {canManage && <RenameForm key={asset.id} asset={asset} />}
               <section className="grid gap-2">
                 <h3 className="font-medium">Where it is used</h3>
-                <Usage usage={asset.usage} />
+                <Usage usage={asset.usage} tree={tree} />
               </section>
               <Can permission={Permissions.COURSES_MANAGE}>
                 <div className="border-t pt-4">

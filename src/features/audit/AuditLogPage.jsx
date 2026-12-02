@@ -44,10 +44,11 @@ const shortId = (id) => (id.length > 12 ? `${id.slice(0, 8)}…` : id)
 /** @param {{ entry: import('@/api/types').AuditLog }} props */
 function EntityCell({ entry }) {
   const canReadUsers = usePermission(Permissions.USERS_READ)
-  if (!entry.entityId) return <span className="capitalize">{entry.entityType}</span>
+  if (!entry.entityId)
+    return <span className="capitalize">{entry.entityType.replaceAll('_', ' ')}</span>
   return (
     <span className="grid justify-items-start">
-      <span className="capitalize">{entry.entityType}</span>
+      <span className="capitalize">{entry.entityType.replaceAll('_', ' ')}</span>
       {entry.entityType === 'user' && canReadUsers ? (
         <Link
           to={`/users/${entry.entityId}`}

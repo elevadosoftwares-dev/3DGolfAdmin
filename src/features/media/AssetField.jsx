@@ -15,6 +15,7 @@ import { MediaPicker } from './MediaPicker'
  * @param {boolean} [props.disabled]
  * @param {boolean} [props.preview] show a player/image under the name
  * @param {boolean} [props.removable] default true
+ * @param {string} [props.language] only offer files usable in this language (it, or Shared)
  */
 export function AssetField({
   id,
@@ -24,6 +25,7 @@ export function AssetField({
   disabled,
   preview = false,
   removable = true,
+  language,
   ...aria
 }) {
   const [open, setOpen] = useState(false)
@@ -62,6 +64,7 @@ export function AssetField({
         kind={kind}
         selectedId={value?.id}
         onSelect={onChange}
+        language={language}
       />
     </div>
   )

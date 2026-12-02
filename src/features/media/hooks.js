@@ -1,5 +1,15 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { deleteMedia, getMedia, listMedia, renameMedia, uploadMedia } from '@/api/endpoints/media'
+import {
+  createMediaFolder,
+  deleteMedia,
+  deleteMediaFolder,
+  getMedia,
+  getMediaFolders,
+  listMedia,
+  renameMediaFolder,
+  updateMedia,
+  uploadMedia,
+} from '@/api/endpoints/media'
 import { queryKeys } from '@/api/queryKeys'
 
 /** @param {import('@/api/endpoints/media').MediaListParams} params */
@@ -21,6 +31,11 @@ export function useMediaAsset(id) {
   })
 }
 
+/** Languages, Shared and folders, with file counts. */
+export function useMediaFolders({ enabled = true } = {}) {
+  return useQuery({ queryKey: queryKeys.media.folders, queryFn: getMediaFolders, enabled })
+}
+
 function useInvalidateMedia() {
   const queryClient = useQueryClient()
   return () => {
@@ -34,11 +49,12 @@ export function useUploadMedia() {
   return useMutation({ mutationFn: uploadMedia, onSuccess: invalidate })
 }
 
-export function useRenameMedia() {
+/** Rename (`title`) and/or move (`folderId`, `languageCode`) a file. */
+export function useUpdateMedia() {
   const invalidate = useInvalidateMedia()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, title }) => renameMedia(id, { title }),
+    mutationFn: ({ id, ...body }) => updateMedia(id, body),
     onSuccess: () => {
       invalidate()
       // Course drafts show file titles.
@@ -50,4 +66,22 @@ export function useRenameMedia() {
 export function useDeleteMedia() {
   const invalidate = useInvalidateMedia()
   return useMutation({ mutationFn: deleteMedia, onSuccess: invalidate })
+}
+
+export function useCreateMediaFolder() {
+  const invalidate = useInvalidateMedia()
+  return useMutation({ mutationFn: createMediaFolder, onSuccess: invalidate })
+}
+
+export function useRenameMediaFolder() {
+  const invalidate = useInvalidateMedia()
+  return useMutation({
+    mutationFn: ({ id, name }) => renameMediaFolder(id, { name }),
+    onSuccess: invalidate,
+  })
+}
+
+export function useDeleteMediaFolder() {
+  const invalidate = useInvalidateMedia()
+  return useMutation({ mutationFn: deleteMediaFolder, onSuccess: invalidate })
 }

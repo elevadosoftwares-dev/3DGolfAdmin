@@ -31,6 +31,7 @@ export const queryKeys = {
     list: (params) => ['media', 'list', params],
     /** @param {string} id */
     detail: (id) => ['media', 'detail', id],
+    folders: ['media', 'folders'],
   },
   courses: {
     all: ['courses'],

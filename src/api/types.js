@@ -170,12 +170,46 @@
  */
 
 /**
- * @typedef {AssetRef & { uploadedBy: { id: string, name: string } | null, createdAt: string }} MediaAsset
+ * A library file. `languageCode` null = Shared (lessons in any language may use it).
+ * @typedef {AssetRef & {
+ *   languageCode: string | null,
+ *   folder: { id: string, name: string } | null,
+ *   uploadedBy: { id: string, name: string } | null,
+ *   createdAt: string,
+ * }} MediaAsset
+ */
+
+/**
+ * A folder inside a language (or Shared). Its language never changes.
+ * @typedef {object} MediaFolder
+ * @property {string} id
+ * @property {string | null} parentId
+ * @property {string | null} languageCode null = Shared
+ * @property {string} name
+ * @property {number} fileCount files directly inside
+ * @property {number} folderCount folders directly inside
+ * @property {string} createdAt
+ * @property {string} updatedAt
+ */
+
+/**
+ * @typedef {object} MediaPlaceCounts
+ * @property {number} fileCount every file in the language (or Shared)
+ * @property {number} rootFileCount files at its top level (in no folder)
+ * @property {number} folderCount
+ */
+
+/**
+ * The library tree: languages and Shared are the top level; folders are flat.
+ * @typedef {object} MediaTree
+ * @property {(MediaPlaceCounts & { code: string, name: string, nativeName: string, isActive: boolean, isDefault: boolean })[]} languages
+ * @property {MediaPlaceCounts} shared
+ * @property {MediaFolder[]} folders
  */
 
 /**
  * @typedef {object} MediaUsage
- * @property {{ courseId: string, courseSlug: string, lessonId: string, languageCode: string, usedAs: 'video' | 'document' | 'resource' | 'caption' }[]} lessons
+ * @property {{ courseId: string, courseSlug: string, lessonId: string, languageCode: string, usedAs: 'video' | 'document' | 'resource' | 'caption', captionLanguageCode?: string }[]} lessons
  * @property {{ courseId: string, courseSlug: string }[]} courseCovers
  * @property {number} publishedVersions
  */
