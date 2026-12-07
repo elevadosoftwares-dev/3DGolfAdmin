@@ -58,6 +58,11 @@ export function useBankMutations(bankId) {
       mutationFn: (questionId) => api.deleteQuestion(bankId, questionId),
       ...options,
     }),
+    translateQuestion: useMutation({
+      mutationFn: ({ questionId, lang, body }) =>
+        api.translateQuestion(bankId, questionId, lang, body),
+      ...options,
+    }),
     reorder: useMutation({
       mutationFn: (questionIds) => api.reorderQuestions(bankId, questionIds),
       ...options,
@@ -113,6 +118,10 @@ export function useAssessmentMutations(id) {
     }),
     action: useMutation({ mutationFn: (action) => api.assessmentAction(id, action), ...options }),
     remove: useMutation({ mutationFn: () => api.deleteAssessment(id), ...options }),
+    translate: useMutation({
+      mutationFn: ({ lang, body }) => api.translateAssessment(id, lang, body),
+      ...options,
+    }),
     releaseResults: useMutation({ mutationFn: () => api.releaseResults(id), ...options }),
     grant: useMutation({ mutationFn: (body) => api.grantRetake(id, body), ...options }),
     revokeGrant: useMutation({ mutationFn: (grantId) => api.revokeGrant(id, grantId), ...options }),

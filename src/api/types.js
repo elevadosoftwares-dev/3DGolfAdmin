@@ -679,6 +679,60 @@
  * @property {string} createdAt
  * @property {{ attemptId: string, attemptNumber: number, usedAt: string } | null} usedFor
  * @property {{ at: string, by: { id: string, name: string | null } | null, reason: string } | null} voided
+ * @property {{ id: string, number: string } | null} [order] online payments: the order (refund it instead of voiding)
+ */
+
+/**
+ * @typedef {object} OrderItem
+ * @property {string} courseId
+ * @property {string} title course title when bought
+ * @property {number} unitAmountMinor list price
+ * @property {number} discountMinor
+ * @property {number} amountMinor price paid
+ * @property {string | null} enrolmentId set once paid
+ */
+
+/**
+ * An order paid online (Stripe Checkout).
+ * @typedef {object} Order
+ * @property {string} id
+ * @property {string} number e.g. "ORD-1001"
+ * @property {'pending' | 'processing' | 'paid' | 'failed' | 'expired' | 'refunded' | 'partially_refunded'} status
+ * @property {string} currency
+ * @property {number} subtotalMinor list prices
+ * @property {number} discountMinor coupon discount
+ * @property {number} taxMinor
+ * @property {number} totalMinor charged, tax included
+ * @property {number} refundedMinor
+ * @property {string | null} couponCode
+ * @property {string | null} receiptUrl Stripe's receipt page
+ * @property {string | null} paymentReference Stripe payment id (`pi_…`; `test_…` in test mode)
+ * @property {string | null} failureReason
+ * @property {string | null} paidAt
+ * @property {string | null} refundedAt
+ * @property {string} createdAt
+ * @property {{ id: string, email: string, firstName: string, lastName: string }} student
+ * @property {OrderItem[]} items
+ */
+
+/**
+ * @typedef {object} Coupon
+ * @property {string} id
+ * @property {string} code upper case
+ * @property {string | null} description
+ * @property {'percent' | 'amount'} discountType
+ * @property {number | null} percentOff 1-100
+ * @property {number | null} amountOffMinor
+ * @property {string | null} currency for amount coupons
+ * @property {string[] | null} courseIds null = every course
+ * @property {boolean} newCustomersOnly first purchase only
+ * @property {string | null} startsAt
+ * @property {string | null} endsAt exclusive
+ * @property {number | null} maxRedemptions null = unlimited
+ * @property {number} [redemptions] paid orders that used it
+ * @property {boolean} isActive
+ * @property {string} createdAt
+ * @property {string} updatedAt
  */
 
 /** @typedef {{ currency: string, amountMinor: number, count: number }} PaymentTotal */

@@ -11,7 +11,7 @@ export const CURRENCIES = (import.meta.env.VITE_SUPPORTED_CURRENCIES || 'GBP,USD
   .map((c) => c.trim().toUpperCase())
   .filter(Boolean)
 
-/** Methods staff can record (`online` is reserved for a future payment provider). */
+/** Methods staff can record (`online` payments come from orders paid through Stripe). */
 export const PAYMENT_METHODS = /** @type {const} */ ({
   bank_transfer: 'Bank transfer',
   cash: 'Cash',
@@ -24,6 +24,12 @@ export const PAYMENT_METHOD_OPTIONS = Object.entries(PAYMENT_METHODS).map(([valu
   value,
   label,
 }))
+
+/** For filtering lists: every method, online included. */
+export const PAYMENT_METHOD_FILTERS = [
+  ...PAYMENT_METHOD_OPTIONS,
+  { value: 'online', label: 'Online' },
+]
 
 /** @param {string} method */
 export const methodLabel = (method) =>

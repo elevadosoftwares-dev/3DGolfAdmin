@@ -18,6 +18,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { parseMonths, VALIDITY_CHOICES, validityText } from '@/lib/certificates'
 import { Permissions } from '@/lib/permissions'
+import { usePlatformLanguages } from '@/features/pages/usePlatformLanguages'
 import {
   useCertificateSettings,
   useCertificateTemplates,
@@ -42,6 +43,12 @@ function SettingsForm({ settings, templates, canEdit }) {
   const [enabled, setEnabled] = useState(settings.enabled)
   const [templateId, setTemplateId] = useState(settings.template?.id ?? '')
   const [credentialName, setCredentialName] = useState(settings.credentialName ?? '')
+  // The credential name in the other languages, printed for students who use them.
+  const { languages, defaultCode } = usePlatformLanguages()
+  const otherLanguages = languages.filter((l) => l.code !== defaultCode)
+  const [credentialNames, setCredentialNames] = useState(
+    /** @type {Record<string, string>} */ ({ ...(settings.credentialNameTranslations ?? {}) }),
+  )
   const [validity, setValidity] = useState(validityChoice(settings.validityMonths))
   const [months, setMonths] = useState(
     settings.validityMonths ? String(settings.validityMonths) : '',
@@ -62,6 +69,11 @@ function SettingsForm({ settings, templates, canEdit }) {
         enabled,
         templateId: templateId || null,
         credentialName: credentialName.trim() || null,
+        credentialNameTranslations: Object.fromEntries(
+          Object.entries(credentialNames)
+            .map(([code, name]) => [code, name.trim()])
+            .filter(([, name]) => name),
+        ),
         validityMonths: validityMonths ?? null,
       })
       if (saved.issuedNow > 0) {
@@ -157,6 +169,23 @@ function SettingsForm({ settings, templates, canEdit }) {
           placeholder={settings.defaultCredentialName}
         />
       </FormField>
+      {otherLanguages.map((l) => (
+        <FormField
+          key={l.code}
+          id={`cert-credential-${l.code}`}
+          label={`Credential name in ${l.name}`}
+          optional
+          description={`Printed on certificates of students who use ${l.name}. Leave empty to use the name above.`}
+        >
+          <Input
+            lang={l.code}
+            value={credentialNames[l.code] ?? ''}
+            onChange={(e) => setCredentialNames((n) => ({ ...n, [l.code]: e.target.value }))}
+            maxLength={200}
+            disabled={!canEdit}
+          />
+        </FormField>
+      ))}
 
       <div className="grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start">
         <FormField id="cert-validity" label="Valid for" description="From the day it is awarded.">

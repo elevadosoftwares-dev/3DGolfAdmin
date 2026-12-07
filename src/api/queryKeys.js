@@ -120,6 +120,17 @@ export const queryKeys = {
     all: ['certificate-templates'],
     list: ['certificate-templates', 'list'],
   },
+  orders: {
+    all: ['orders'],
+    /** @param {object} params */
+    list: (params) => ['orders', 'list', params],
+    /** @param {string} id */
+    detail: (id) => ['orders', 'detail', id],
+  },
+  coupons: {
+    all: ['coupons'],
+    list: ['coupons', 'list'],
+  },
   attempts: {
     all: ['attempts'],
     /** @param {object} params */

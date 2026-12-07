@@ -38,7 +38,22 @@ export const AUDIT_ACTIONS = [
   'user.sessions_revoked',
   'role.permissions_updated',
   'session.refresh_token_reuse',
+  'order.created',
+  'order.paid',
+  'order.refund_requested',
+  'order.refunded',
+  'coupon.created',
+  'coupon.updated',
+  'coupon.deleted',
 ]
 
 /** Entity types documented in the API collection. */
-export const AUDIT_ENTITY_TYPES = ['user', 'role', 'session']
+export const AUDIT_ENTITY_TYPES = [
+  'user',
+  'role',
+  'session',
+  'order',
+  'coupon',
+  'enrolment',
+  'payment',
+]

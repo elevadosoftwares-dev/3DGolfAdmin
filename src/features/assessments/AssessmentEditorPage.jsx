@@ -4,6 +4,7 @@ import {
   Archive,
   ArrowLeft,
   Eye,
+  Languages,
   MoreHorizontal,
   RotateCcw,
   Send,
@@ -17,6 +18,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { CourseStatusBadge } from '@/components/contentBadges'
 import { FilterSelect } from '@/components/FilterSelect'
 import { PageHeader } from '@/components/PageHeader'
+import { TranslateDialog } from '@/components/TranslateDialog'
 import { ErrorState } from '@/components/states'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -86,7 +88,7 @@ function Actions({ assessment }) {
   const canGrade = usePermission(Permissions.ASSESSMENTS_GRADE)
   const m = useAssessmentMutations(assessment.id)
   const [dialog, setDialog] = useState(
-    /** @type {null | 'archive' | 'delete' | 'unpublish' | 'release'} */ (null),
+    /** @type {null | 'archive' | 'delete' | 'unpublish' | 'release' | 'translate'} */ (null),
   )
   const { status } = assessment
 
@@ -114,6 +116,11 @@ function Actions({ assessment }) {
           disabled={m.action.isPending}
         >
           <Send aria-hidden="true" /> Publish
+        </Button>
+      )}
+      {canManage && (
+        <Button variant="outline" onClick={() => setDialog('translate')}>
+          <Languages aria-hidden="true" /> Translate
         </Button>
       )}
       {showRelease && (
@@ -157,6 +164,31 @@ function Actions({ assessment }) {
         </DropdownMenu>
       )}
 
+      <TranslateDialog
+        open={dialog === 'translate'}
+        onOpenChange={(open) => !open && setDialog(null)}
+        title="Translate assessment"
+        description="The title and instructions students see in their language. Translate the questions in their question banks."
+        fields={[
+          {
+            name: 'title',
+            label: 'Title',
+            original: assessment.title,
+            maxLength: 200,
+            required: true,
+          },
+          {
+            name: 'instructions',
+            label: 'Instructions',
+            original: assessment.instructions,
+            multiline: true,
+            maxLength: 20000,
+          },
+        ]}
+        translations={assessment.translations}
+        pending={m.translate.isPending}
+        onSave={(lang, body) => m.translate.mutateAsync({ lang, body })}
+      />
       <ConfirmDialog
         open={dialog === 'unpublish'}
         onOpenChange={(open) => !open && setDialog(null)}

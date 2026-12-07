@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label'
 import { compact, useUrlParams } from '@/hooks/useUrlParams'
 import { formatMoney } from '@/lib/content'
 import { zonedStartOfDayISO } from '@/lib/dates'
-import { PAYMENT_FILTERS, PAYMENT_METHOD_OPTIONS } from '@/lib/payments'
+import { PAYMENT_FILTERS, PAYMENT_METHOD_FILTERS } from '@/lib/payments'
 import { useCourses } from '@/features/courses/hooks'
 import { usePayments } from './hooks'
 import { PaymentList } from './PaymentList'
@@ -59,7 +59,7 @@ export function PaymentsPage() {
     q: get('q'),
     purpose: pick(get('purpose'), PAYMENT_FILTERS.purpose),
     status: pick(get('status'), PAYMENT_FILTERS.status),
-    method: pick(get('method'), PAYMENT_METHOD_OPTIONS),
+    method: pick(get('method'), PAYMENT_METHOD_FILTERS),
     courseId: get('courseId'),
     from: isDate(get('from')) ? get('from') : '',
     to: isDate(get('to')) ? get('to') : '',
@@ -80,7 +80,7 @@ export function PaymentsPage() {
     <>
       <PageHeader
         title="Payments"
-        description="Money received by bank transfer, cash or card machine, and free places, recorded by staff."
+        description="Money received online, by bank transfer, cash or card machine, and free places."
         actions={
           <ExportCsvButton
             exportFn={exportPayments}
@@ -128,7 +128,7 @@ export function PaymentsPage() {
           label="Method"
           value={filters.method}
           allLabel="All methods"
-          options={PAYMENT_METHOD_OPTIONS}
+          options={PAYMENT_METHOD_FILTERS}
           onChange={(method) => update({ method })}
         />
         <FilterSelect

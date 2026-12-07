@@ -4,6 +4,7 @@ The web app admins and instructors use to manage the 3D Golf learning platform. 
 
 - **Phase 1:** login and the email-link pages, users, roles and permissions, the audit log, and the user's own account settings (now with a profile photo).
 - **Phase 2:** courses (modules, lessons, translations, prices, preview, publishing and versions), the media library, languages, content pages and FAQs.
+- **Online store:** online orders (with refunds) and coupons, see **Online store: orders and coupons** below.
 
 It talks to the backend API in `../../3DG_ADMIN_BE` (see that repository's README and its Postman collection for the API contract).
 
@@ -169,41 +170,9 @@ How the screens map to the API's content model (see the backend README, "Courses
 - **Elsewhere**: student accounts get a **Courses** tab (enrol them in another course from there); the course editor gets a **Students** tab with an export of that course's enrolments; the Users page has an export button (**Export students** when filtered to students).
 - CSV downloads need the API to expose `Content-Disposition` for the file name; the backend does this through its CORS settings.
 
-## Student pages (temporary)
+## Student app
 
-Until the student app exists, this app handles the links in students' account emails, under `/student`. They call the student API (`/api/app/auth/*`):
-
-| Page                                         | Opened from                                                     |
-| -------------------------------------------- | --------------------------------------------------------------- |
-| `/student/accept-invite?token=`              | Invitation (admin-created student)                              |
-| `/student/verify-email?token=`               | Sign-up verification (can resend)                               |
-| `/student/reset-password?token=`             | Password reset                                                  |
-| `/student/forgot-password`                   | Asking for a reset link                                         |
-| `/student/confirm-email-change?token=`       | Email change                                                    |
-| `/student`                                   | Start page and "password set"                                   |
-| `/student/login`, `/student/courses`         | Student login, then My courses                                  |
-| `/student/verify`, `/student/verify/:number` | Public certificate check (QR code and link on each certificate) |
-
-**My courses** lists every course the student is enrolled in (active and expired) with what is left: days of access (`/api/app/courses` `expiresAt`), lessons (`progress`) and required assessments not yet passed, with attempts left on each (`/api/app/courses/:id/assessments` `eligibility`). The student session is kept in this browser tab only (sessionStorage) and never mixes with the admin login.
-
-**Course player.** Students can also study and take assessments here (`src/features/student/`, loaded as one separate chunk):
-
-- `/student/courses/:courseId`: the course outline. Progress, a **Start / Continue / Review** button to the resume lesson, modules with each lesson's status, and assessments placed after their module (or at the end).
-- `/student/courses/:courseId/lessons/:lessonId`: one lesson, with previous / next links.
-  - **Video:** resumes from the saved position and saves it every 15 s of watching, on pause, at the end and when leaving. The API completes it at 90% watched.
-  - **PDF:** shown inline on tablet and desktop, plus **Open the PDF**.
-  - **Text:** Markdown.
-  - Non-video lessons have **Mark as complete**.
-- `/student/courses/:courseId/assessments/:assessmentId`: the rules (questions, pass mark, time limit, attempts), instructions, the student's status (ready, wait until, retake fee needed with the amount, passed) and past attempts. **Start / Retake / Continue attempt**, with a confirmation first when timed.
-- `/student/attempts/:attemptId?course=`: answering an attempt.
-  - Each answer is saved as it's given (written answers after a 1 s pause and on leaving the box), with a "Saved" note. Leaving and coming back keeps them.
-  - Timed attempts show a countdown; at 0 the answers are submitted automatically.
-  - **Submit** warns about unanswered questions.
-  - Afterwards it shows the result as far as the assessment allows (score, feedback, correct answers), or "waiting for marking".
-
-Inline PDFs need the API to let this app frame media files. It does for every `CORS_ORIGINS`, `ADMIN_APP_URL` and `USER_APP_URL` origin.
-
-Set the API's `USER_APP_URL` to `<this app's URL>/student` (for example `http://localhost:5173/student`). When the student app is ready, give it the same four token pages and point `USER_APP_URL` at it instead.
+Students use the separate student app (`../../3DG_USER_FE`, http://localhost:5174 in development): sign-up, email links, the course store, learning, assessments, certificates and the public certificate check. The API's `USER_APP_URL` must point at it. This admin panel only handles staff accounts and their email links (`/accept-invite`, `/reset-password`, `/forgot-password`, `/confirm-email-change`).
 
 ## Assessments and retakes (Phase 4)
 
@@ -230,6 +199,14 @@ There is no online payment yet. Staff record money they received another way (ba
 - **Fields**: how they paid, the day it was received (today = now; earlier days are stored as midday in your time zone; future days are refused), amount and currency (_Complimentary_ = free, amount 0), an optional reference and note.
 - The **Enrolments** page has a **Payment** column and filter (Paid, Free, Not paid), and its CSV export includes the payment columns.
 
+## Online store: orders and coupons
+
+Students buy courses online through Stripe (in the student app). The admin panel shows the results and manages discounts; both pages need `payments.read`, and changes need `payments.manage`.
+
+- **Orders** (`/orders`): every online order with search (number, name, email), status and date filters. A notice says when online payments are off (no Stripe keys on the API) or in test mode. **Order detail** (`/orders/:id`): the courses with list price, discount and price paid, links to the enrolments it created, totals (subtotal, coupon, tax, total, refunded, kept), the Stripe payment id and receipt link. **Refund** (all or part, with a reason) sends the money back through Stripe; a full refund voids the payments but keeps the student's access (revoke it on the enrolment if needed).
+- **Coupons** (`/coupons`): code, discount (percentage, or a fixed amount in one currency), the courses it applies to, first and last day, total uses and “first purchase only”. Rows show how many times each was used and whether it works today (Active, Starts later, Ended, Used up, Off). **Switch off** stops a code without deleting it; coupons used in orders can’t be deleted. Dates are whole days in the admin’s time zone. Form helpers and their tests are in `src/lib/store.js`.
+- **Payments** shows online payments with an **Order** link and an `Online` method filter; they have no **Void** button (refund the order instead). Enrolments bought online say **Bought online**. Lessons marked **Free preview** are labelled in the course outline. The audit log names the store actions and links order entries to their order.
+
 ## Certificates (Phase 6)
 
 How the screens map to the backend's certificate rules (see the backend README, "Certificates"):
@@ -242,8 +219,8 @@ How the screens map to the backend's certificate rules (see the backend README, 
   - **Reissue** (reason required): a new certificate ID with the student's current name and the course's current template; the award date stays. Keep the expiry, set a new date (renewal) or remove it. The old ID shows as _Replaced_ and links to the new one.
   - **Revoke** (reason required): the public check shows it as revoked, the student can't download it any more and is told by email. A revoked certificate is never issued again automatically; issue one by hand if needed.
 - **Enrolment detail** has a **Certificate** section: the requirements with ticks, the current certificate (download, reissue, revoke) and earlier ones. **Issue certificate** (reason required) works when certificates are on for the course; if the student hasn't met the requirements, the dialog lists what is missing and needs **Issue anyway** ticked. That is recorded as an override in the register and the audit log.
-- **Students** see a **Certificate** card on the course page (what is still needed, or the certificate with its ID, dates, status, **Download certificate (PDF)** and the public check link), the certificate on its course card in **My courses** (downloadable even after course access ends), and a toast when finishing the last lesson earns one.
-- **Public check** (`/student/verify/:number`, no login): shows whether the certificate is valid, expired, revoked or replaced, with the name, credential and dates. `/student/verify` has a box to type an ID (lower case, spaces and missing dashes are fixed). The API's `CERTIFICATE_VERIFY_URL` defaults to `USER_APP_URL/verify`, which is this page.
+- **Students** see their certificates in the student app (course page, **Certificates**, PDF download).
+- **Public check** (in the student app, `/verify/:number`, no login): shows whether the certificate is valid, expired, revoked or replaced, with the name, credential and dates. `/verify` has a box to type an ID. The API's `CERTIFICATE_VERIFY_URL` defaults to `USER_APP_URL/verify`, which is that page.
 - PDF downloads use the logged-in session (the API needs a token), so they are fetched and saved as files rather than opened as plain links.
 
 ## Emails (Phase 7)

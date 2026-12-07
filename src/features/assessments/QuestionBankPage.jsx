@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowDown, ArrowLeft, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, Languages, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { ErrorCodes, toApiError } from '@/api/errors'
 import { usePermission } from '@/auth/usePermission'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { PageHeader } from '@/components/PageHeader'
+import { TranslateDialog, TranslatedLanguages } from '@/components/TranslateDialog'
 import { EmptyState, ErrorState } from '@/components/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -27,7 +28,7 @@ export function QuestionBankPage() {
   const { data: bank, isPending, isError, error, refetch } = useBank(id)
   const mutations = useBankMutations(id)
   const [dialog, setDialog] = useState(
-    /** @type {null | { kind: 'bank' } | { kind: 'question', question?: import('@/api/types').Question } | { kind: 'delete-question', question: import('@/api/types').Question } | { kind: 'delete-bank' }} */ (
+    /** @type {null | { kind: 'bank' } | { kind: 'question', question?: import('@/api/types').Question } | { kind: 'translate', question: import('@/api/types').Question } | { kind: 'delete-question', question: import('@/api/types').Question } | { kind: 'delete-bank' }} */ (
       null
     ),
   )
@@ -122,11 +123,14 @@ export function QuestionBankPage() {
                 question={q}
                 number={i + 1}
                 extra={
-                  q.usedInAssessments > 0 && (
-                    <Badge variant="outline" className="font-normal">
-                      In {plural(q.usedInAssessments, 'assessment')}
-                    </Badge>
-                  )
+                  <>
+                    {q.usedInAssessments > 0 && (
+                      <Badge variant="outline" className="font-normal">
+                        In {plural(q.usedInAssessments, 'assessment')}
+                      </Badge>
+                    )}
+                    <TranslatedLanguages translations={q.translations} />
+                  </>
                 }
               />
               {canManage && (
@@ -161,6 +165,14 @@ export function QuestionBankPage() {
                       <Pencil aria-hidden="true" /> Edit
                     </Button>
                     <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setDialog({ kind: 'translate', question: q })}
+                      aria-label={`Translate question ${i + 1}`}
+                    >
+                      <Languages aria-hidden="true" /> Translate
+                    </Button>
+                    <Button
                       variant="ghost"
                       size="icon"
                       onClick={() => setDialog({ kind: 'delete-question', question: q })}
@@ -189,6 +201,48 @@ export function QuestionBankPage() {
         question={dialog?.kind === 'question' ? dialog.question : undefined}
         mutations={mutations}
       />
+      {dialog?.kind === 'translate' && (
+        <TranslateDialog
+          open
+          onOpenChange={(open) => !open && setDialog(null)}
+          title="Translate question"
+          description="Students taking the quiz in this language see this text. The correct answers stay the same."
+          fields={[
+            {
+              name: 'prompt',
+              label: 'Question',
+              original: dialog.question.prompt,
+              multiline: true,
+              maxLength: 10000,
+              required: true,
+            },
+            {
+              name: 'explanation',
+              label: 'Explanation',
+              original: dialog.question.explanation,
+              multiline: true,
+              maxLength: 10000,
+            },
+          ]}
+          lists={
+            ['single', 'multiple'].includes(dialog.question.type)
+              ? [
+                  {
+                    name: 'options',
+                    label: 'Answer options',
+                    originals: dialog.question.options.map((o) => o.label),
+                    maxLength: 1000,
+                  },
+                ]
+              : []
+          }
+          translations={dialog.question.translations}
+          pending={mutations.translateQuestion.isPending}
+          onSave={(lang, body) =>
+            mutations.translateQuestion.mutateAsync({ questionId: dialog.question.id, lang, body })
+          }
+        />
+      )}
       <ConfirmDialog
         open={dialog?.kind === 'delete-question'}
         onOpenChange={(open) => !open && setDialog(null)}

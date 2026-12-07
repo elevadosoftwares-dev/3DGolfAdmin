@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, Loader2, XCircle } from 'lucide-react'
-import { AUDIENCES } from './audience'
+import { ADMIN_LINKS } from './audience'
 import { ErrorCodes, toApiError } from '@/api/errors'
 import { queryKeys } from '@/api/queryKeys'
 import { useAuth } from '@/auth/authContext'
@@ -11,11 +11,10 @@ import { AuthLayout } from './AuthLayout'
 import { InvalidLink } from './InvalidLink'
 
 /**
- * `/confirm-email-change?token=` (and `/student/confirm-email-change`): confirms automatically on load.
- * @param {{ audience?: import('./audience').Audience }} props
+ * `/confirm-email-change?token=`: confirms automatically on load.
  */
-export function ConfirmEmailChangePage({ audience = 'admin' }) {
-  const { api, home, label } = AUDIENCES[audience]
+export function ConfirmEmailChangePage() {
+  const { api, label } = ADMIN_LINKS
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token')
   const { status } = useAuth()
@@ -37,11 +36,9 @@ export function ConfirmEmailChangePage({ audience = 'admin' }) {
   }, [token, mutate])
 
   const homeLink =
-    audience === 'student'
-      ? home
-      : status === 'authenticated'
-        ? { to: '/account', label: 'Go to my account' }
-        : { to: '/login', label: 'Go to login' }
+    status === 'authenticated'
+      ? { to: '/account', label: 'Go to my account' }
+      : { to: '/login', label: 'Go to login' }
 
   if (!token) {
     return (

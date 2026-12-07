@@ -268,6 +268,9 @@ export function EnrolmentDetailPage() {
                 {enrolment.grantedBy?.name && (
                   <span className="text-muted-foreground"> by {enrolment.grantedBy.name}</span>
                 )}
+                {enrolment.source === 'purchase' && (
+                  <span className="block text-sm text-muted-foreground">Bought online</span>
+                )}
               </Detail>
               <Detail label="Last active">
                 <FormattedDate value={enrolment.lastAccessedAt} fallback="Not yet" />

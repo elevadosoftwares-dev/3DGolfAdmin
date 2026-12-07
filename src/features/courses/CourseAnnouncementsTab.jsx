@@ -17,6 +17,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { mapApiError, toastApiError } from '@/lib/formErrors'
 import { Permissions } from '@/lib/permissions'
+import { TranslatedLanguages } from '@/components/TranslateDialog'
+import { usePlatformLanguages } from '@/features/pages/usePlatformLanguages'
 import {
   useAnnouncements,
   useCreateAnnouncement,
@@ -35,16 +37,37 @@ function PostForm({ courseId, published }) {
   const [body, setBody] = useState('')
   const [audience, setAudience] = useState(/** @type {'active' | 'all'} */ ('active'))
   const [errors, setErrors] = useState(/** @type {Record<string, string>} */ ({}))
+  // Optional versions in the other languages: students get the one for their language.
+  const { languages, defaultCode } = usePlatformLanguages()
+  const otherLanguages = languages.filter((l) => l.code !== defaultCode)
+  const [translated, setTranslated] = useState(
+    /** @type {Record<string, { title: string, body: string }>} */ ({}),
+  )
+  const setText = (code, field, value) =>
+    setTranslated((t) => ({ ...t, [code]: { title: '', body: '', ...t[code], [field]: value } }))
 
   const onSubmit = async (event) => {
     event.preventDefault()
     const next = {}
     if (!title.trim()) next.title = 'Enter a title'
     if (!body.trim()) next.body = 'Write the announcement'
+    const translations = {}
+    for (const [code, t] of Object.entries(translated)) {
+      const tt = { title: t.title.trim(), body: t.body.trim() }
+      if (!tt.title && !tt.body) continue
+      if (!tt.title) next[`title-${code}`] = 'Enter a title, or leave both empty'
+      if (!tt.body) next[`body-${code}`] = 'Write the message, or leave both empty'
+      translations[code] = tt
+    }
     setErrors(next)
     if (Object.keys(next).length) return
     try {
-      const a = await create.mutateAsync({ title: title.trim(), body: body.trim(), audience })
+      const a = await create.mutateAsync({
+        title: title.trim(),
+        body: body.trim(),
+        audience,
+        translations,
+      })
       toast.success(
         a.recipientCount
           ? `Posted and emailed to ${a.recipientCount} student${a.recipientCount === 1 ? '' : 's'}`
@@ -52,6 +75,7 @@ function PostForm({ courseId, published }) {
       )
       setTitle('')
       setBody('')
+      setTranslated({})
     } catch (err) {
       const { fieldErrors, formMessage } = mapApiError(err, {
         fields: ['title', 'body', 'audience'],
@@ -103,6 +127,41 @@ function PostForm({ courseId, published }) {
               onChange={(e) => setBody(e.target.value)}
             />
           </FormField>
+          {otherLanguages.map((l) => (
+            <fieldset key={l.code} className="grid gap-3 rounded-md border p-3">
+              <legend className="px-1 text-sm font-medium">
+                In {l.name} <span className="font-normal text-muted-foreground">(optional)</span>
+              </legend>
+              <p className="text-sm text-muted-foreground">
+                Students who use {l.name} get this version. Leave empty to send them the text above.
+              </p>
+              <FormField
+                id={`announcement-title-${l.code}`}
+                label={`Title (${l.name})`}
+                error={errors[`title-${l.code}`]}
+              >
+                <Input
+                  lang={l.code}
+                  value={translated[l.code]?.title ?? ''}
+                  maxLength={200}
+                  onChange={(e) => setText(l.code, 'title', e.target.value)}
+                />
+              </FormField>
+              <FormField
+                id={`announcement-body-${l.code}`}
+                label={`Message (${l.name})`}
+                error={errors[`body-${l.code}`]}
+              >
+                <Textarea
+                  lang={l.code}
+                  rows={4}
+                  value={translated[l.code]?.body ?? ''}
+                  maxLength={10000}
+                  onChange={(e) => setText(l.code, 'body', e.target.value)}
+                />
+              </FormField>
+            </fieldset>
+          ))}
           <fieldset className="grid gap-2">
             <legend className="text-sm font-medium">Send to</legend>
             {Object.entries(AUDIENCE).map(([value, label]) => (
@@ -186,7 +245,9 @@ export function CourseAnnouncementsTab({ course }) {
             {data.data.map((a) => (
               <li key={a.id} className="grid gap-2 rounded-lg border bg-card p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <h3 className="font-medium wrap-anywhere">{a.title}</h3>
+                  <h3 className="flex flex-wrap items-center gap-2 font-medium wrap-anywhere">
+                    {a.title} <TranslatedLanguages translations={a.translations} />
+                  </h3>
                   <Button
                     variant="ghost"
                     size="sm"

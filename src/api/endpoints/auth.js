@@ -1,7 +1,7 @@
 /**
  * Public auth endpoints. None of these send a token.
- * Admin and staff accounts use `/api/admin/auth/*`; students use `/api/app/auth/*`
- * (the student pages under `/student` stand in until the student app exists).
+ * Admin and staff accounts use `/api/admin/auth/*`. Students sign in to the separate
+ * student app, which uses `/api/app/auth/*`.
  * @module api/endpoints/auth
  */
 import { http } from '../client'
@@ -55,6 +55,5 @@ export function authApi(portal) {
 }
 
 export const adminAuth = authApi('admin')
-export const studentAuth = authApi('app')
 
 export const { login, forgotPassword, resetPassword, acceptInvite, confirmEmailChange } = adminAuth

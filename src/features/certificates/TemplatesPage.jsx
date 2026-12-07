@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Eye, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, Eye, Languages, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { previewTemplate } from '@/api/endpoints/certificates'
 import { usePermission } from '@/auth/usePermission'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { PageHeader } from '@/components/PageHeader'
+import { TranslateDialog, TranslatedLanguages } from '@/components/TranslateDialog'
 import { EmptyState, ErrorState } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -13,13 +14,13 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { openBlob } from '@/lib/download'
 import { toastApiError } from '@/lib/formErrors'
 import { Permissions } from '@/lib/permissions'
-import { useCertificateTemplates, useDeleteTemplate } from './hooks'
+import { useCertificateTemplates, useDeleteTemplate, useSaveTemplate } from './hooks'
 import { TemplateDialog } from './TemplateDialog'
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 
-/** @param {{ template: import('@/api/types').CertificateTemplate, canEdit: boolean, onEdit: () => void, onDelete: () => void }} props */
-function TemplateCard({ template, canEdit, onEdit, onDelete }) {
+/** @param {{ template: import('@/api/types').CertificateTemplate, canEdit: boolean, onEdit: () => void, onTranslate: () => void, onDelete: () => void }} props */
+function TemplateCard({ template, canEdit, onEdit, onTranslate, onDelete }) {
   const [previewing, setPreviewing] = useState(false)
   const preview = async () => {
     setPreviewing(true)
@@ -76,6 +77,11 @@ function TemplateCard({ template, canEdit, onEdit, onDelete }) {
                 <Pencil aria-hidden="true" /> Edit
                 <span className="sr-only"> {template.name}</span>
               </Button>
+              <Button variant="outline" size="sm" onClick={onTranslate}>
+                <Languages aria-hidden="true" /> Translate
+                <span className="sr-only"> {template.name}</span>
+              </Button>
+              <TranslatedLanguages translations={template.translations} />
               <Button variant="ghost" size="sm" onClick={onDelete}>
                 <Trash2 aria-hidden="true" /> Delete
                 <span className="sr-only"> {template.name}</span>
@@ -93,6 +99,10 @@ export function TemplatesPage() {
   const canEdit = usePermission(Permissions.CERTIFICATES_TEMPLATES)
   const { data, isPending, isError, error, refetch } = useCertificateTemplates()
   const remove = useDeleteTemplate()
+  const save = useSaveTemplate()
+  const [translating, setTranslating] = useState(
+    /** @type {import('@/api/types').CertificateTemplate | null} */ (null),
+  )
   const [editing, setEditing] = useState(
     /** @type {{ template: import('@/api/types').CertificateTemplate | null } | null} */ (null),
   )
@@ -145,6 +155,7 @@ export function TemplatesPage() {
                 template={t}
                 canEdit={canEdit}
                 onEdit={() => setEditing({ template: t })}
+                onTranslate={() => setTranslating(t)}
                 onDelete={() => setDeleting(t)}
               />
             </li>
@@ -157,6 +168,52 @@ export function TemplatesPage() {
         template={editing?.template ?? null}
         onOpenChange={(open) => !open && setEditing(null)}
       />
+      {translating && (
+        <TranslateDialog
+          open
+          onOpenChange={(open) => !open && setTranslating(null)}
+          title={`Translate “${translating.name}”`}
+          description="Certificates of students who use this language are printed with these texts. Names, dates and labels follow the student's language automatically."
+          fields={[
+            {
+              name: 'heading',
+              label: 'Heading',
+              original: translating.heading,
+              maxLength: 120,
+              required: true,
+            },
+            {
+              name: 'statement',
+              label: 'Statement',
+              original: translating.statement,
+              maxLength: 300,
+              required: true,
+            },
+            {
+              name: 'signatoryTitle',
+              label: 'Signatory title',
+              original: translating.signatoryTitle,
+              maxLength: 120,
+            },
+            {
+              name: 'footerText',
+              label: 'Footer text',
+              original: translating.footerText,
+              multiline: true,
+              maxLength: 500,
+            },
+          ]}
+          translations={translating.translations}
+          pending={save.isPending}
+          onSave={(lang, body) => {
+            const all = { ...(translating.translations ?? {}) }
+            if (Object.values(body).every((v) => !v)) delete all[lang]
+            else
+              all[lang] = Object.fromEntries(Object.entries(body).map(([k, v]) => [k, v || null]))
+            return save.mutateAsync({ id: translating.id, translations: all })
+          }}
+        />
+      )}
       <ConfirmDialog
         open={Boolean(deleting)}
         onOpenChange={(open) => !open && setDeleting(null)}

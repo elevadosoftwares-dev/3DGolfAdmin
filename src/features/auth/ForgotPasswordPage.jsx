@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
 import { z } from 'zod'
 import { MailCheck } from 'lucide-react'
-import { AUDIENCES } from './audience'
+import { ADMIN_LINKS } from './audience'
 import { ErrorCodes, toApiError } from '@/api/errors'
 import { FormField, SubmitButton } from '@/components/form'
 import { Button } from '@/components/ui/button'
@@ -19,9 +19,8 @@ const schema = z.object({ email: emailSchema })
 const SUCCESS_MESSAGE =
   'If an account exists for this email, we have sent instructions to it. The link is valid for 1 hour.'
 
-/** @param {{ audience?: import('./audience').Audience }} props */
-export function ForgotPasswordPage({ audience = 'admin' }) {
-  const { api, home, label } = AUDIENCES[audience]
+export function ForgotPasswordPage() {
+  const { api, home, label } = ADMIN_LINKS
   const [sent, setSent] = useState(false)
   const {
     register,

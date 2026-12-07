@@ -19,7 +19,6 @@ const page = (load, name, props) => async () => {
 }
 
 const auth = () => import('@/features/auth/publicPages')
-const player = () => import('@/features/student/playerPages')
 
 /**
  * Public paths are opened from email links and must match the backend exactly.
@@ -38,40 +37,6 @@ export const routes = [
   { path: '/reset-password', lazy: page(auth, 'SetPasswordPage', { mode: 'reset' }) },
   { path: '/accept-invite', lazy: page(auth, 'SetPasswordPage', { mode: 'invite' }) },
   { path: '/confirm-email-change', lazy: page(auth, 'ConfirmEmailChangePage') },
-  // Student email links (USER_APP_URL = <this app>/student) until the student app exists.
-  { path: '/student', lazy: page(auth, 'StudentHomePage') },
-  { path: '/student/login', lazy: page(auth, 'StudentLoginPage') },
-  { path: '/student/courses', lazy: page(auth, 'StudentCoursesPage') },
-  { path: '/student/courses/:courseId', lazy: page(player, 'StudentCoursePage') },
-  {
-    path: '/student/courses/:courseId/lessons/:lessonId',
-    lazy: page(player, 'StudentLessonPage'),
-  },
-  {
-    path: '/student/courses/:courseId/assessments/:assessmentId',
-    lazy: page(player, 'StudentAssessmentPage'),
-  },
-  { path: '/student/attempts/:attemptId', lazy: page(player, 'StudentAttemptPage') },
-  {
-    path: '/student/accept-invite',
-    lazy: page(auth, 'SetPasswordPage', { mode: 'invite', audience: 'student' }),
-  },
-  {
-    path: '/student/reset-password',
-    lazy: page(auth, 'SetPasswordPage', { mode: 'reset', audience: 'student' }),
-  },
-  {
-    path: '/student/forgot-password',
-    lazy: page(auth, 'ForgotPasswordPage', { audience: 'student' }),
-  },
-  { path: '/student/verify-email', lazy: page(auth, 'VerifyEmailPage') },
-  // Public certificate check; the QR code on each certificate links here (CERTIFICATE_VERIFY_URL).
-  { path: '/student/verify', lazy: page(auth, 'VerifyCertificatePage') },
-  { path: '/student/verify/:number', lazy: page(auth, 'VerifyCertificatePage') },
-  {
-    path: '/student/confirm-email-change',
-    lazy: page(auth, 'ConfirmEmailChangePage', { audience: 'student' }),
-  },
   {
     element: <RequireAuth />,
     children: [
@@ -143,6 +108,18 @@ export const routes = [
               {
                 path: 'payments',
                 lazy: page(() => import('@/features/payments/PaymentsPage'), 'PaymentsPage'),
+              },
+              {
+                path: 'orders',
+                lazy: page(() => import('@/features/store/OrdersPage'), 'OrdersPage'),
+              },
+              {
+                path: 'orders/:id',
+                lazy: page(() => import('@/features/store/OrderDetailPage'), 'OrderDetailPage'),
+              },
+              {
+                path: 'coupons',
+                lazy: page(() => import('@/features/store/CouponsPage'), 'CouponsPage'),
               },
             ],
           },

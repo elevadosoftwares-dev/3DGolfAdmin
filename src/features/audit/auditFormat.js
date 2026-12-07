@@ -26,6 +26,16 @@ const ACTION_LABELS = {
   'media.folder_created': 'Folder created',
   'media.folder_renamed': 'Folder renamed',
   'media.folder_deleted': 'Folder deleted',
+  'order.created': 'Order started',
+  'order.paid': 'Order paid',
+  'order.refund_requested': 'Refund requested',
+  'order.refunded': 'Order refunded',
+  'coupon.created': 'Coupon created',
+  'coupon.updated': 'Coupon updated',
+  'coupon.deleted': 'Coupon deleted',
+  'enrolment.purchased': 'Enrolled by purchase',
+  'enrolment.extended': 'Access extended by purchase',
+  'enrolment.reactivated': 'Access restored by purchase',
   'session.refresh_token_reuse': 'Refresh token reused (session ended)',
 }
 

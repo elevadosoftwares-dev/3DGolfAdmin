@@ -21,6 +21,8 @@ import {
   PenLine,
   Award,
   Mail,
+  ShoppingCart,
+  TicketPercent,
 } from 'lucide-react'
 import { useAuth, useMe } from '@/auth/authContext'
 import { Logo } from '@/components/Logo'
@@ -54,6 +56,8 @@ const NAV_ITEMS = [
     permission: Permissions.ENROLMENTS_READ,
   },
   { to: '/payments', label: 'Payments', icon: Banknote, permission: Permissions.PAYMENTS_READ },
+  { to: '/orders', label: 'Orders', icon: ShoppingCart, permission: Permissions.PAYMENTS_READ },
+  { to: '/coupons', label: 'Coupons', icon: TicketPercent, permission: Permissions.PAYMENTS_READ },
   {
     to: '/assessments',
     label: 'Assessments',

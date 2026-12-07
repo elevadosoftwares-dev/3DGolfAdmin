@@ -383,6 +383,7 @@ function ModuleCard({ course, module, index, lang, canEdit, dialogs }) {
                     <span className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
                       {LESSON_TYPES[lesson.type]}
                       {lesson.estimatedMinutes ? ` · ${lesson.estimatedMinutes} min` : ''}
+                      {lesson.isPreview && <span className="text-primary">Free preview</span>}
                       {problem && (
                         <span className="inline-flex items-center gap-1 text-warning">
                           <AlertTriangle className="size-3" aria-hidden="true" /> {problem}

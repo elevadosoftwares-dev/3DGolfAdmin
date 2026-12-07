@@ -44,16 +44,26 @@ const shortId = (id) => (id.length > 12 ? `${id.slice(0, 8)}…` : id)
 /** @param {{ entry: import('@/api/types').AuditLog }} props */
 function EntityCell({ entry }) {
   const canReadUsers = usePermission(Permissions.USERS_READ)
+  const canReadPayments = usePermission(Permissions.PAYMENTS_READ)
+  const canReadEnrolments = usePermission(Permissions.ENROLMENTS_READ)
+  const linkTo =
+    entry.entityType === 'user' && canReadUsers
+      ? `/users/${entry.entityId}`
+      : entry.entityType === 'order' && canReadPayments
+        ? `/orders/${entry.entityId}`
+        : entry.entityType === 'enrolment' && canReadEnrolments
+          ? `/enrolments/${entry.entityId}`
+          : null
   if (!entry.entityId)
     return <span className="capitalize">{entry.entityType.replaceAll('_', ' ')}</span>
   return (
     <span className="grid justify-items-start">
       <span className="capitalize">{entry.entityType.replaceAll('_', ' ')}</span>
-      {entry.entityType === 'user' && canReadUsers ? (
+      {linkTo ? (
         <Link
-          to={`/users/${entry.entityId}`}
+          to={linkTo}
           title={entry.entityId}
-          aria-label={`User ${entry.entityId}`}
+          aria-label={`${entry.entityType.replaceAll('_', ' ')} ${entry.entityId}`}
           className="touch-target font-mono text-xs text-primary underline-offset-4 hover:underline"
         >
           {shortId(entry.entityId)}

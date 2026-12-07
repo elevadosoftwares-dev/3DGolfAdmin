@@ -52,11 +52,22 @@ function PaidFor({ payment, showCourse }) {
   )
 }
 
+/** Online payments: a link to their order. */
+function OrderLink({ order }) {
+  if (!order) return null
+  return (
+    <Link to={`/orders/${order.id}`} className={`${linkClass} text-xs`}>
+      Order {order.number}
+    </Link>
+  )
+}
+
 /** Status with what happened to the payment (used for a retake, voided and why). */
 function StatusNote({ payment }) {
   return (
     <span className="grid justify-items-start gap-1">
       <PaymentStatusBadge status={payment.status} />
+      <OrderLink order={payment.order} />
       {payment.voided && (
         <span className="text-xs text-muted-foreground wrap-anywhere">
           {payment.voided.reason}
@@ -100,7 +111,8 @@ export function PaymentList({
   const { data, isPending, isError, error, refetch, isFetching } = usePayments(params)
   const [voiding, setVoiding] = useState(/** @type {import('@/api/types').Payment | null} */ (null))
   const columns = 4 + (showStudent ? 1 : 0) + (canManage ? 1 : 0) + 1
-  const canVoid = (p) => canManage && p.status === 'paid' && !p.usedFor
+  // Online payments are refunded from their order, never voided here.
+  const canVoid = (p) => canManage && p.status === 'paid' && !p.usedFor && !p.order
 
   const state = isError ? (
     <ErrorState error={error} onRetry={() => refetch()} title="Could not load payments" />

@@ -59,6 +59,20 @@ export const updateQuestion = (bankId, questionId, body) =>
   http.patch(`${bank(bankId)}/questions/${enc(questionId)}`, body).then(data)
 
 /**
+ * Saves a question in another language (an empty prompt removes it). `options` are the
+ * answer labels in the options' order; true/false questions don't need them.
+ * @param {string} bankId
+ * @param {string} questionId
+ * @param {string} lang
+ * @param {{ prompt: string, explanation?: string | null, options?: string[] }} body
+ * @returns {Promise<import('../types').Question>}
+ */
+export const translateQuestion = (bankId, questionId, lang, body) =>
+  http
+    .put(`${bank(bankId)}/questions/${enc(questionId)}/translations/${enc(lang)}`, body)
+    .then(data)
+
+/**
  * @param {string} bankId
  * @param {string} questionId
  */
@@ -114,6 +128,16 @@ export const setAssessmentQuestions = (id, questionIds) =>
  * @returns {Promise<import('../types').AssessmentDetail>}
  */
 export const assessmentAction = (id, action) => http.post(`${assessment(id)}/${action}`).then(data)
+
+/**
+ * Saves the title and instructions in another language (both empty removes it).
+ * @param {string} id
+ * @param {string} lang
+ * @param {{ title: string, instructions?: string | null }} body
+ * @returns {Promise<import('../types').Assessment>}
+ */
+export const translateAssessment = (id, lang, body) =>
+  http.put(`${assessment(id)}/translations/${enc(lang)}`, body).then(data)
 
 /** @param {string} id */
 export const deleteAssessment = (id) => http.delete(assessment(id)).then(() => undefined)
