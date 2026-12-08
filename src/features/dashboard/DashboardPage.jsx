@@ -24,11 +24,15 @@ import {
   TrendingUp,
   UserPlus,
   Users,
+  BarChart3,
+  Info,
+  LifeBuoy,
 } from 'lucide-react'
 import { getDashboard } from '@/api/endpoints/dashboard'
 import { queryKeys } from '@/api/queryKeys'
 import { useMe, useTimeZone } from '@/auth/authContext'
 import { ErrorState } from '@/components/states'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { actionLabel } from '@/features/audit/auditFormat'
@@ -63,6 +67,8 @@ const SHORTCUTS = [
   },
   { to: '/attempts', title: 'Grading', icon: PenLine, permission: Permissions.ASSESSMENTS_READ },
   { to: '/payments', title: 'Payments', icon: CreditCard, permission: Permissions.PAYMENTS_READ },
+  { to: '/support', title: 'Support', icon: LifeBuoy, permission: Permissions.SUPPORT_MANAGE },
+  { to: '/reports', title: 'Reports', icon: BarChart3, permission: Permissions.REPORTS_READ },
   {
     to: '/certificates',
     title: 'Certificates',
@@ -594,6 +600,12 @@ export function DashboardPage() {
         />
       ) : (
         <div className="grid gap-6" aria-busy={query.isFetching}>
+          {d.limitedToAssignedCourses && (
+            <Alert>
+              <Info aria-hidden="true" />
+              <AlertDescription>Figures cover the courses you are assigned to.</AlertDescription>
+            </Alert>
+          )}
           <Attention items={attentionItems(d)} />
 
           {tiles.length > 0 && (

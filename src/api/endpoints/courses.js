@@ -218,3 +218,31 @@ export const setLessonCaptions = (id, lessonId, lang, captions) =>
   http
     .put(`${c(id)}/lessons/${enc(lessonId)}/translations/${enc(lang)}/captions`, { captions })
     .then(data)
+
+/**
+ * @typedef {object} CourseStaffMember
+ * @property {string} id
+ * @property {string} firstName
+ * @property {string} lastName
+ * @property {string} email
+ * @property {string} status
+ * @property {string} role
+ * @property {string} roleLabel
+ * @property {boolean} limitedToAssigned their role only sees assigned courses
+ * @property {string} assignedAt
+ */
+
+/**
+ * Instructors and other staff assigned to the course.
+ * @param {string} id
+ * @returns {Promise<CourseStaffMember[]>}
+ */
+export const getCourseStaff = (id) => http.get(`${c(id)}/staff`).then(data)
+
+/**
+ * Replaces the course's staff (needs users.manage).
+ * @param {string} id
+ * @param {string[]} userIds
+ * @returns {Promise<CourseStaffMember[]>}
+ */
+export const setCourseStaff = (id, userIds) => http.put(`${c(id)}/staff`, { userIds }).then(data)

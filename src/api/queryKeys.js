@@ -9,12 +9,24 @@ export const queryKeys = {
   languages: ['languages'],
   /** All languages, inactive ones included (admin). */
   adminLanguages: ['admin-languages'],
+  /** Translation progress: all languages, or one with what is missing. */
+  translationStatus: {
+    all: ['translation-status'],
+    /** @param {string} code */
+    detail: (code) => ['translation-status', code],
+  },
+  /** @param {string} language */
+  appTexts: (language) => ['app-texts', language],
   users: {
     all: ['users'],
     /** @param {object} params */
     list: (params) => ['users', 'list', params],
     /** @param {string} id */
     detail: (id) => ['users', 'detail', id],
+    /** @param {string} id */
+    courses: (id) => ['users', 'courses', id],
+    /** @param {string} id */
+    settings: (id) => ['users', 'settings', id],
   },
   roles: ['roles'],
   permissions: ['permissions'],
@@ -47,6 +59,8 @@ export const queryKeys = {
     version: (id, versionId) => ['courses', 'version', id, versionId],
     /** @param {string} id @param {string} language */
     live: (id, language) => ['courses', 'live', id, language],
+    /** @param {string} id */
+    staff: (id) => ['courses', 'staff', id],
   },
   pages: {
     all: ['pages'],
@@ -131,6 +145,18 @@ export const queryKeys = {
     all: ['coupons'],
     list: ['coupons', 'list'],
   },
+  support: {
+    all: ['support'],
+    /** @param {object} params */
+    list: (params) => ['support', 'list', params],
+    /** @param {string} id */
+    detail: (id) => ['support', 'detail', id],
+    summary: ['support', 'summary'],
+    staff: ['support', 'staff'],
+    settings: ['support', 'settings'],
+  },
+  /** @param {string} report @param {object} params */
+  reports: (report, params) => ['reports', report, params],
   attempts: {
     all: ['attempts'],
     /** @param {object} params */

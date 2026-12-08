@@ -22,6 +22,8 @@
  * @property {string | null} lastLoginAt
  * @property {string} createdAt
  * @property {string} updatedAt
+ * @property {string | null} [anonymisedAt] account closed on request (personal details removed)
+ * @property {boolean} [limitedToAssignedCourses] staff whose role only sees their assigned courses
  */
 
 /**
@@ -90,6 +92,7 @@
  * @property {boolean} fullAccess the admin role: always everything
  * @property {'admin' | 'app'} portal students use the app; every other role the admin panel
  * @property {boolean} permissionsEditable
+ * @property {'all' | 'assigned'} courseScope assigned: only courses the person is assigned to
  * @property {boolean} deletable
  * @property {string[]} permissions
  * @property {number} userCount
@@ -148,6 +151,49 @@
 /**
  * A language as admins see it (`/api/admin/languages`).
  * @typedef {Language & { isActive: boolean, createdAt: string }} AdminLanguage
+ */
+
+/**
+ * One area of a translation status (courses, emails, app text…).
+ * @typedef {object} TranslationArea
+ * @property {string} key
+ * @property {string} label
+ * @property {string | null} [hint]
+ * @property {number} done
+ * @property {number} total
+ * @property {number} percent
+ * @property {number} [missingCount]
+ * @property {{ id: string, label: string, link: string }[]} [missing] first 100 missing items
+ * @property {string | null} [link] where to translate the whole area (app text)
+ * @property {boolean} [builtIn] the base text is in this language, so nothing to translate
+ */
+
+/**
+ * How much is translated into a language. `percent` averages the areas.
+ * @typedef {object} TranslationStatus
+ * @property {Language & { isActive: boolean }} language
+ * @property {number} done
+ * @property {number} total
+ * @property {number} percent
+ * @property {boolean} [complete]
+ * @property {TranslationArea[]} areas
+ */
+
+/**
+ * @typedef {object} AppTextItem
+ * @property {string} key the English text
+ * @property {string} area where the app uses it (store, account, general…)
+ * @property {string | null} value
+ * @property {string | null} updatedAt
+ */
+
+/**
+ * @typedef {object} AppTextList
+ * @property {string} language
+ * @property {boolean} isSource English: the texts themselves, nothing to translate
+ * @property {number} total
+ * @property {number} translated
+ * @property {AppTextItem[]} items
  */
 
 // ---- Media -------------------------------------------------------------------
@@ -828,7 +874,7 @@
 
 // ---- Notifications (Phase 7) -------------------------------------------------
 
-/** @typedef {'account' | 'course' | 'payment' | 'assessment' | 'certificate'} EmailCategory */
+/** @typedef {'account' | 'course' | 'payment' | 'assessment' | 'certificate' | 'support'} EmailCategory */
 /** @typedef {'queued' | 'sending' | 'sent' | 'failed' | 'skipped' | 'cancelled'} NotificationStatus */
 
 /**

@@ -84,6 +84,17 @@ export const routes = [
                 path: 'languages',
                 lazy: page(() => import('@/features/languages/LanguagesPage'), 'LanguagesPage'),
               },
+              {
+                path: 'languages/:code',
+                lazy: page(
+                  () => import('@/features/languages/TranslationStatusPage'),
+                  'TranslationStatusPage',
+                ),
+              },
+              {
+                path: 'app-text',
+                lazy: page(() => import('@/features/languages/AppTextPage'), 'AppTextPage'),
+              },
             ],
           },
           {
@@ -227,6 +238,28 @@ export const routes = [
               {
                 path: 'faqs',
                 lazy: page(() => import('@/features/faqs/FaqsPage'), 'FaqsPage'),
+              },
+            ],
+          },
+          {
+            element: <RequirePermission permission={Permissions.SUPPORT_MANAGE} />,
+            children: [
+              {
+                path: 'support',
+                lazy: page(() => import('@/features/support/SupportInboxPage'), 'SupportInboxPage'),
+              },
+              {
+                path: 'support/:id',
+                lazy: page(() => import('@/features/support/TicketDetailPage'), 'TicketDetailPage'),
+              },
+            ],
+          },
+          {
+            element: <RequirePermission permission={Permissions.REPORTS_READ} />,
+            children: [
+              {
+                path: 'reports',
+                lazy: page(() => import('@/features/reports/ReportsPage'), 'ReportsPage'),
               },
             ],
           },

@@ -41,6 +41,7 @@ import { CourseDetailsTab } from './CourseDetailsTab'
 import { CourseHistoryTab } from './CourseHistoryTab'
 import { CourseCertificateTab } from './CourseCertificateTab'
 import { CourseAnnouncementsTab } from './CourseAnnouncementsTab'
+import { CourseStaffTab } from './CourseStaffTab'
 import { CoursePricingTab } from './CoursePricingTab'
 import { CoursePublishingTab } from './CoursePublishingTab'
 import { CourseEnrolments } from '@/features/enrolments/EnrolmentsSection'
@@ -79,6 +80,12 @@ const TABS = [
     label: 'Announcements',
     Component: CourseAnnouncementsTab,
     permission: Permissions.ANNOUNCEMENTS_MANAGE,
+  },
+  {
+    value: 'staff',
+    label: 'Instructors',
+    Component: CourseStaffTab,
+    permission: Permissions.USERS_READ,
   },
 ]
 

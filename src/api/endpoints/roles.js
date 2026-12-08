@@ -17,15 +17,15 @@ export const getRoleAreas = () => http.get('/api/admin/roles/areas').then((r) =>
 /**
  * New staff role, empty, copied from another role, or with a permission list.
  * `409 ROLE_EXISTS` when the name is taken; `403 PERMISSION_NOT_HELD` for permissions you lack.
- * @param {{ label: string, description?: string | null, copyFrom?: string, permissions?: string[] }} body
+ * @param {{ label: string, description?: string | null, copyFrom?: string, permissions?: string[], courseScope?: 'all' | 'assigned' }} body
  * @returns {Promise<import('../types').Role>}
  */
 export const createRole = (body) => http.post('/api/admin/roles', body).then((r) => r.data)
 
 /**
- * Renames a role or changes its description (the key stays).
+ * Renames a role, changes its description or which courses it covers (the key stays).
  * @param {string} name
- * @param {{ label?: string, description?: string | null }} body
+ * @param {{ label?: string, description?: string | null, courseScope?: 'all' | 'assigned' }} body
  * @returns {Promise<import('../types').Role>}
  */
 export const updateRole = (name, body) =>

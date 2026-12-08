@@ -32,8 +32,15 @@ function barPath(x, y, w, h) {
  * @param {string} props.label what the values are, e.g. "New enrolments"
  * @param {(v: number) => string} [props.format] value formatting (axis and tooltip)
  * @param {(date: string) => string} props.formatDay
+ * @param {[string, string]} [props.periodName] singular and plural name of a column (default day)
  */
-export function ColumnChart({ data, label, format = String, formatDay }) {
+export function ColumnChart({
+  data,
+  label,
+  format = String,
+  formatDay,
+  periodName = ['Day', 'days'],
+}) {
   const [ref, width] = useWidth()
   const [hover, setHover] = useState(/** @type {number | null} */ (null))
   const values = data.map((d) => d.value)
@@ -49,16 +56,18 @@ export function ColumnChart({ data, label, format = String, formatDay }) {
   const active = hover != null ? data[hover] : null
 
   return (
-    <div className="grid gap-2">
-      <div ref={ref} className="relative w-full" style={{ height: HEIGHT }}>
+    <div className="grid min-w-0 gap-2">
+      <div ref={ref} className="relative w-full min-w-0" style={{ height: HEIGHT }}>
         {width > 0 && (
+          // Positioned so the drawn width never holds the box open: the chart can shrink
+          // when the window gets narrower, and it is redrawn at the new width.
           <svg
             width={width}
             height={HEIGHT}
             role="img"
-            aria-label={`${label}: ${format(total)} in total over ${data.length} days`}
+            aria-label={`${label}: ${format(total)} in total over ${data.length} ${periodName[1]}`}
             onMouseLeave={() => setHover(null)}
-            className="block overflow-visible"
+            className="absolute top-0 left-0 block overflow-visible"
           >
             {ticks.map((t) => (
               <g key={t}>
@@ -133,23 +142,29 @@ export function ColumnChart({ data, label, format = String, formatDay }) {
           </div>
         )}
       </div>
-      <table className="sr-only">
-        <caption>{label} per day</caption>
-        <thead>
-          <tr>
-            <th scope="col">Day</th>
-            <th scope="col">{label}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((d) => (
-            <tr key={d.date}>
-              <td>{formatDay(d.date)}</td>
-              <td>{format(d.value)}</td>
+      {/* Hidden on a wrapper: a table can't be shrunk to 1px, so "sr-only" on the table
+          itself left it full height (invisible) and made short pages scroll into empty space. */}
+      <div className="sr-only">
+        <table>
+          <caption>
+            {label} per {periodName[0].toLowerCase()}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{periodName[0]}</th>
+              <th scope="col">{label}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.map((d) => (
+              <tr key={d.date}>
+                <td>{formatDay(d.date)}</td>
+                <td>{format(d.value)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

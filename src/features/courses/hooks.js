@@ -119,3 +119,24 @@ export function useCourseMutation(id, fn) {
 export function usePublishCourse(id) {
   return useCourseMutation(id, (body) => api.publishCourse(id, body))
 }
+
+/**
+ * Instructors and other staff assigned to the course.
+ * @param {string} id
+ */
+export function useCourseStaff(id) {
+  return useQuery({ queryKey: queryKeys.courses.staff(id), queryFn: () => api.getCourseStaff(id) })
+}
+
+/** @param {string} id */
+export function useSetCourseStaff(id) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (userIds) => api.setCourseStaff(id, userIds),
+    onSuccess: (staff) => {
+      queryClient.setQueryData(queryKeys.courses.staff(id), staff)
+      queryClient.invalidateQueries({ queryKey: ['users', 'courses'] })
+      queryClient.invalidateQueries({ queryKey: queryKeys.audit.all })
+    },
+  })
+}

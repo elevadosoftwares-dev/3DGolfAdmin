@@ -20,8 +20,19 @@ const ALL = '__all__'
  * @param {{ value: string, label: string }[]} props.options
  * @param {string} [props.allLabel] label of the "all" option; omit to require a value
  * @param {string} [props.className] extra classes for the wrapper (e.g. grid column span)
+ * @param {string} [props.triggerClassName] width of the select (default: full width, 11rem from sm)
  */
-export function FilterSelect({ id, label, value, onChange, options, allLabel, className }) {
+export function FilterSelect({
+  id,
+  label,
+  value,
+  onChange,
+  options,
+  allLabel,
+  className,
+  triggerClassName = 'w-full sm:w-44',
+}) {
+  const selectedLabel = value ? options.find((option) => option.value === value)?.label : allLabel
   return (
     <div className={cn('grid min-w-0 gap-1.5', className)}>
       <Label htmlFor={id} className="text-xs text-muted-foreground">
@@ -31,14 +42,15 @@ export function FilterSelect({ id, label, value, onChange, options, allLabel, cl
         value={value || (allLabel ? ALL : undefined)}
         onValueChange={(next) => onChange(next === ALL ? '' : next)}
       >
-        <SelectTrigger id={id} className="w-full sm:w-44">
+        {/* Long names end in "…" inside the box; the full name shows on hover. */}
+        <SelectTrigger id={id} className={triggerClassName} title={selectedLabel}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           {allLabel && <SelectItem value={ALL}>{allLabel}</SelectItem>}
           {options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
-              {option.label}
+              <span className="truncate">{option.label}</span>
             </SelectItem>
           ))}
         </SelectContent>

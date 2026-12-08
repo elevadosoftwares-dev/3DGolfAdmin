@@ -19,8 +19,9 @@ import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { FormattedDate } from '@/components/FormattedDate'
 import { PageHeader } from '@/components/PageHeader'
 import { ErrorState } from '@/components/states'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,6 +39,10 @@ import { useUser, useUserAction } from './hooks'
 import { UserHistory } from './UserHistory'
 import { useRoles } from '@/features/roles/hooks'
 import { StudentEnrolments } from '@/features/enrolments/EnrolmentsSection'
+import { AnonymiseButton, DownloadDataButton } from './PrivacyActions'
+import { StaffCourses } from './StaffCourses'
+import { UserSettingsTab } from './UserSettingsTab'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 
 /**
  * Confirmation texts for the actions that need one.
@@ -88,6 +93,39 @@ const SUCCESS = {
   'revoke-sessions': 'User signed out of all devices',
 }
 
+/**
+ * The user's profile photo (or initials). Large photos open full size in a new tab.
+ * @param {{ user: import('@/api/types').User, className: string, link?: boolean }} props
+ */
+function UserPhoto({ user, className, link = false }) {
+  const initials = `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase() || '?'
+  const avatar = (
+    <Avatar className={className}>
+      {user.avatarUrl && (
+        <AvatarImage
+          src={user.avatarUrl}
+          alt={`Profile photo of ${user.firstName} ${user.lastName}`}
+        />
+      )}
+      <AvatarFallback className="bg-primary font-heading font-semibold text-primary-foreground">
+        {initials}
+      </AvatarFallback>
+    </Avatar>
+  )
+  if (!link || !user.avatarUrl) return avatar
+  return (
+    <a
+      href={user.avatarUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      aria-label="Open the profile photo full size"
+    >
+      {avatar}
+    </a>
+  )
+}
+
 /** @param {{ label: string, children: import('react').ReactNode }} props */
 function Detail({ label, children }) {
   return (
@@ -104,6 +142,7 @@ export function UserDetailPage() {
   const me = useMe()
   const canReadAudit = usePermission(Permissions.AUDIT_READ)
   const canReadEnrolments = usePermission(Permissions.ENROLMENTS_READ)
+  const canHandleSupport = usePermission(Permissions.SUPPORT_MANAGE)
   const { data: user, isPending, isError, error, refetch } = useUser(id)
   const action = useUserAction(id)
   const [editOpen, setEditOpen] = useState(false)
@@ -126,9 +165,13 @@ export function UserDetailPage() {
   }
 
   const isSelf = me?.id === user.id
-  const canManage = canManageUser(me, user, roles)
+  // An account closed on request keeps its records but can't be changed any more.
+  const closed = Boolean(user.anonymisedAt)
+  const canManage = canManageUser(me, user, roles) && !closed
   const canChangeStatus = canManage && !isSelf
   const showCourses = canReadEnrolments && user.role === 'student'
+  const showStaffCourses = user.role !== 'student' && user.role !== 'admin'
+  const showPrivacy = user.role === 'student' && canManageUser(me, user, roles)
 
   const run = async (name) => {
     try {
@@ -168,12 +211,26 @@ export function UserDetailPage() {
       <PageHeader
         title={
           <span className="flex flex-wrap items-center gap-3">
+            <UserPhoto user={user} className="size-10 text-sm" />
             {user.firstName} {user.lastName}
-            <StatusBadge status={user.status} />
+            {closed ? (
+              <Badge variant="secondary">Data deleted</Badge>
+            ) : (
+              <StatusBadge status={user.status} />
+            )}
             {isSelf && <span className="text-base font-normal text-muted-foreground">(you)</span>}
           </span>
         }
-        description={user.email}
+        description={
+          closed ? (
+            <>
+              Personal data deleted on <FormattedDate value={user.anonymisedAt} />. Learning and
+              payment records are kept without it.
+            </>
+          ) : (
+            user.email
+          )
+        }
         actions={
           canManage && (
             <>
@@ -228,46 +285,103 @@ export function UserDetailPage() {
         <TabsList>
           <TabsTrigger value="profile">Profile</TabsTrigger>
           {showCourses && <TabsTrigger value="courses">Courses</TabsTrigger>}
+          {showStaffCourses && <TabsTrigger value="assigned">Assigned courses</TabsTrigger>}
+          {!closed && <TabsTrigger value="settings">Settings</TabsTrigger>}
           {canReadAudit && <TabsTrigger value="history">History</TabsTrigger>}
         </TabsList>
         <TabsContent value="profile" className="mt-4">
           <Card>
-            <CardContent>
-              <dl className="grid gap-5 sm:grid-cols-2">
-                <Detail label="First name">{user.firstName}</Detail>
-                <Detail label="Last name">{user.lastName}</Detail>
-                <Detail label="Email">
-                  {user.email}{' '}
-                  <span className="text-sm text-muted-foreground">
-                    ({user.emailVerified ? 'verified' : 'not verified'})
-                  </span>
-                </Detail>
-                <Detail label="Phone">
-                  {user.phone || <span className="text-muted-foreground">Not set</span>}
-                </Detail>
-                <Detail label="Role">
-                  <RoleBadge role={user.role} label={user.roleLabel} />
-                </Detail>
-                <Detail label="Status">
-                  <StatusBadge status={user.status} />
-                </Detail>
-                <Detail label="Last login">
-                  <FormattedDate value={user.lastLoginAt} fallback="Never" />
-                </Detail>
-                <Detail label="Created">
-                  <FormattedDate value={user.createdAt} />
-                </Detail>
-                <Detail label="Last updated">
-                  <FormattedDate value={user.updatedAt} />
-                </Detail>
-              </dl>
-              {!canManage && user.role === 'admin' && <AdminOnlyNote />}
+            <CardContent className="grid gap-6 sm:grid-cols-[auto_1fr]">
+              <div className="grid justify-items-center gap-2 self-start">
+                <UserPhoto user={user} className="size-28 text-2xl" link />
+                <span className="text-sm text-muted-foreground">
+                  {user.avatarUrl ? 'Profile photo' : 'No profile photo'}
+                </span>
+              </div>
+              <div className="min-w-0">
+                <dl className="grid gap-5 sm:grid-cols-2">
+                  <Detail label="First name">{user.firstName}</Detail>
+                  <Detail label="Last name">{user.lastName}</Detail>
+                  <Detail label="Email">
+                    {user.email}{' '}
+                    <span className="text-sm text-muted-foreground">
+                      ({user.emailVerified ? 'verified' : 'not verified'})
+                    </span>
+                  </Detail>
+                  <Detail label="Phone">
+                    {user.phone || <span className="text-muted-foreground">Not set</span>}
+                  </Detail>
+                  <Detail label="Role">
+                    <RoleBadge role={user.role} label={user.roleLabel} />
+                  </Detail>
+                  <Detail label="Status">
+                    <StatusBadge status={user.status} />
+                  </Detail>
+                  <Detail label="Last login">
+                    <FormattedDate value={user.lastLoginAt} fallback="Never" />
+                  </Detail>
+                  <Detail label="Created">
+                    <FormattedDate value={user.createdAt} />
+                  </Detail>
+                  <Detail label="Last updated">
+                    <FormattedDate value={user.updatedAt} />
+                  </Detail>
+                </dl>
+                {!canManage && user.role === 'admin' && <AdminOnlyNote />}
+              </div>
             </CardContent>
           </Card>
+          {showPrivacy && (
+            <Card className="mt-4">
+              <CardHeader>
+                <CardTitle className="text-base">Personal data</CardTitle>
+                <CardDescription>
+                  {closed
+                    ? 'This student’s personal data was deleted at their request.'
+                    : 'For data requests: download a copy of everything stored about this student, or delete their personal data if they ask you to close their account.'}{' '}
+                  {canHandleSupport && (
+                    <Link
+                      to={`/support?status=active&q=${encodeURIComponent(user.email)}`}
+                      className="text-primary underline-offset-4 hover:underline"
+                    >
+                      Their help requests
+                    </Link>
+                  )}
+                </CardDescription>
+              </CardHeader>
+              {!closed && (
+                <CardContent className="flex flex-wrap gap-2">
+                  <DownloadDataButton userId={user.id} />
+                  <AnonymiseButton
+                    user={{
+                      id: user.id,
+                      email: user.email,
+                      name: `${user.firstName} ${user.lastName}`.trim(),
+                    }}
+                  />
+                </CardContent>
+              )}
+            </Card>
+          )}
         </TabsContent>
         {showCourses && (
           <TabsContent value="courses" className="mt-4">
             <StudentEnrolments student={user} />
+          </TabsContent>
+        )}
+        {showStaffCourses && (
+          <TabsContent value="assigned" className="mt-4">
+            <StaffCourses user={user} canManage={canManage} />
+          </TabsContent>
+        )}
+        {!closed && (
+          <TabsContent value="settings" className="mt-4">
+            <UserSettingsTab
+              user={user}
+              onSignOutEverywhere={
+                canManage && !isSelf ? () => setConfirm('revoke-sessions') : undefined
+              }
+            />
           </TabsContent>
         )}
         {canReadAudit && (

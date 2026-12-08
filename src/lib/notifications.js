@@ -20,6 +20,7 @@ export const EMAIL_CATEGORY = {
   payment: 'Payments',
   assessment: 'Assessments',
   certificate: 'Certificates',
+  support: 'Support',
 }
 
 /** The student setting that turns a template off, as students see it in their settings. */

@@ -28,6 +28,8 @@ export const Permissions = Object.freeze({
   NOTIFICATIONS_READ: 'notifications.read',
   NOTIFICATIONS_MANAGE: 'notifications.manage',
   ANNOUNCEMENTS_MANAGE: 'announcements.manage',
+  REPORTS_READ: 'reports.read',
+  SUPPORT_MANAGE: 'support.manage',
 })
 
 /** Display name of a role: the label from the API, or the key tidied up. */

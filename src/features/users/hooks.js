@@ -1,5 +1,15 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { getUser, inviteUser, listUsers, updateUser, userAction } from '@/api/endpoints/users'
+import {
+  anonymiseUser,
+  getUser,
+  getUserCourses,
+  getUserSettings,
+  inviteUser,
+  listUsers,
+  setUserCourses,
+  updateUser,
+  userAction,
+} from '@/api/endpoints/users'
 import { listAuditLogs } from '@/api/endpoints/audit'
 import { queryKeys } from '@/api/queryKeys'
 
@@ -67,5 +77,54 @@ export function useUserAction(id) {
     mutationFn: (action) => userAction(id, action),
     // activate/deactivate return the user; the others return { message }.
     onSuccess: (data) => invalidate(data && 'id' in data ? data : null),
+  })
+}
+
+/**
+ * The user's own settings, consents and signed-in devices.
+ * @param {string} id
+ */
+export function useUserSettings(id) {
+  return useQuery({ queryKey: queryKeys.users.settings(id), queryFn: () => getUserSettings(id) })
+}
+
+/**
+ * Courses a staff member is assigned to.
+ * @param {string} id
+ * @param {boolean} [enabled]
+ */
+export function useUserCourses(id, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.users.courses(id),
+    queryFn: () => getUserCourses(id),
+    enabled,
+  })
+}
+
+/** @param {string} id */
+export function useSetUserCourses(id) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (courseIds) => setUserCourses(id, courseIds),
+    onSuccess: (courses) => {
+      queryClient.setQueryData(queryKeys.users.courses(id), courses)
+      queryClient.invalidateQueries({ queryKey: ['courses', 'staff'] })
+      queryClient.invalidateQueries({ queryKey: queryKeys.audit.all })
+    },
+  })
+}
+
+/** Closing an account also changes its help requests and every list that shows the student. */
+export function useAnonymiseUser() {
+  const invalidate = useInvalidateUser()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, ...body }) => anonymiseUser(id, body),
+    onSuccess: (user) => {
+      invalidate(user)
+      for (const key of [['support'], ['enrolments'], ['certificates'], ['payments'], ['orders']]) {
+        queryClient.invalidateQueries({ queryKey: key })
+      }
+    },
   })
 }

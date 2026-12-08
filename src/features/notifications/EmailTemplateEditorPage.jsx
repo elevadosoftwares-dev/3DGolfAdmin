@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Loader2, RotateCcw, Send } from 'lucide-react'
 import { toast } from 'sonner'
@@ -81,7 +81,8 @@ function Editor({ template }) {
   const canManage = usePermission(Permissions.NOTIFICATIONS_MANAGE)
   // The language list needs courses.read; without it only English (and edited languages) show.
   const languages = useAdminLanguages({ enabled: usePermission(Permissions.COURSES_READ) })
-  const [lang, setLang] = useState('en')
+  const [searchParams] = useSearchParams()
+  const [lang, setLang] = useState(() => searchParams.get('lang') || 'en')
   const saved = savedText(template, lang)
   // Unsaved text per language, so switching language keeps what was typed.
   const [drafts, setDrafts] = useState(

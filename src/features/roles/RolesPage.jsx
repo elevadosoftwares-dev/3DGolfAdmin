@@ -38,6 +38,7 @@ import { toastApiError } from '@/lib/formErrors'
 import { isAdmin, Permissions } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
 import { AccessEditor } from './AccessEditor'
+import { CourseScopeSetting } from './CourseScopeSetting'
 import { CompareRoles } from './CompareRoles'
 import { DeleteRoleDialog, RoleFormDialog } from './RoleDialogs'
 import {
@@ -62,6 +63,11 @@ function RoleBadges({ role }) {
       {role.portal === 'app' && (
         <Badge variant="secondary" className="gap-1">
           <GraduationCap className="size-3" aria-hidden="true" /> Student app
+        </Badge>
+      )}
+      {role.courseScope === 'assigned' && role.portal === 'admin' && (
+        <Badge variant="secondary" className="font-normal">
+          Assigned courses only
         </Badge>
       )}
       {role.isSystem ? (
@@ -374,6 +380,14 @@ export function RolesPage() {
                 </p>
               )}
             </section>
+
+            {role.portal === 'admin' && !role.fullAccess && (
+              <CourseScopeSetting
+                role={role}
+                readOnly={readOnly}
+                canChooseAll={isAdmin(me) || !me?.limitedToAssignedCourses}
+              />
+            )}
 
             {role.portal === 'admin' && (
               <AccessEditor

@@ -75,6 +75,24 @@ export function attentionItems(d) {
   const add = (key, count, one, many, to, tone) => {
     if (count > 0) items.push({ key, count, label: count === 1 ? one : many, to, tone })
   }
+  if (d.support) {
+    add(
+      'support-late',
+      d.support.waitingOver24h,
+      'help request waiting over a day',
+      'help requests waiting over a day',
+      '/support?status=open&sort=waiting',
+      'destructive',
+    )
+    add(
+      'support',
+      d.support.open - d.support.waitingOver24h,
+      'help request to answer',
+      'help requests to answer',
+      '/support?status=open',
+      'warning',
+    )
+  }
   if (d.assessments)
     add(
       'grading',

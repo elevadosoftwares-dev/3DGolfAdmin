@@ -36,3 +36,18 @@ export const makeDefaultLanguage = (code) =>
  * @returns {Promise<void>}
  */
 export const deleteLanguage = (code) => http.delete(path(code)).then(() => undefined)
+
+/**
+ * How much is translated into every language (overall and per area). Needs `courses.read`.
+ * @returns {Promise<import('../types').TranslationStatus[]>}
+ */
+export const getTranslationStatus = () =>
+  http.get('/api/admin/languages/translation-status').then((r) => r.data)
+
+/**
+ * One language's progress per area, with what is missing and links to fix it.
+ * @param {string} code
+ * @returns {Promise<import('../types').TranslationStatus>}
+ */
+export const getLanguageTranslationStatus = (code) =>
+  http.get(`${path(code)}/translation-status`).then((r) => r.data)

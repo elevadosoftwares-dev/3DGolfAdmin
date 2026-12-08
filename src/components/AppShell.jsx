@@ -9,6 +9,7 @@ import {
   Banknote,
   Images,
   Languages,
+  Type,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -23,6 +24,8 @@ import {
   Mail,
   ShoppingCart,
   TicketPercent,
+  LifeBuoy,
+  BarChart3,
 } from 'lucide-react'
 import { useAuth, useMe } from '@/auth/authContext'
 import { Logo } from '@/components/Logo'
@@ -40,14 +43,26 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/
 import { hasPermission, Permissions, roleLabel } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
 import { ThemeToggle } from '@/theme/ThemeToggle'
+import { useSupportSummary } from '@/features/support/hooks'
 
 /** Ghost icon buttons placed on the (always dark) sidebar. */
 const SIDEBAR_ICON_BUTTON =
   'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring/60 dark:hover:bg-sidebar-accent'
 
-/** Menu items; `permission: null` means everyone. Route guards check the same keys. */
+/**
+ * Menu items; `permission: null` means everyone. Route guards check the same keys.
+ * `allCourses`: hidden from staff limited to assigned courses (the API refuses them).
+ * `badge`: a count shown next to the label.
+ */
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, permission: null, end: true },
+  {
+    to: '/support',
+    label: 'Support',
+    icon: LifeBuoy,
+    permission: Permissions.SUPPORT_MANAGE,
+    badge: 'support',
+  },
   { to: '/courses', label: 'Courses', icon: BookOpen, permission: Permissions.COURSES_READ },
   {
     to: '/enrolments',
@@ -56,8 +71,20 @@ const NAV_ITEMS = [
     permission: Permissions.ENROLMENTS_READ,
   },
   { to: '/payments', label: 'Payments', icon: Banknote, permission: Permissions.PAYMENTS_READ },
-  { to: '/orders', label: 'Orders', icon: ShoppingCart, permission: Permissions.PAYMENTS_READ },
-  { to: '/coupons', label: 'Coupons', icon: TicketPercent, permission: Permissions.PAYMENTS_READ },
+  {
+    to: '/orders',
+    label: 'Orders',
+    icon: ShoppingCart,
+    permission: Permissions.PAYMENTS_READ,
+    allCourses: true,
+  },
+  {
+    to: '/coupons',
+    label: 'Coupons',
+    icon: TicketPercent,
+    permission: Permissions.PAYMENTS_READ,
+    allCourses: true,
+  },
   {
     to: '/assessments',
     label: 'Assessments',
@@ -82,6 +109,7 @@ const NAV_ITEMS = [
     icon: Award,
     permission: Permissions.CERTIFICATES_READ,
   },
+  { to: '/reports', label: 'Reports', icon: BarChart3, permission: Permissions.REPORTS_READ },
   { to: '/emails', label: 'Emails', icon: Mail, permission: Permissions.NOTIFICATIONS_READ },
   { to: '/media', label: 'Media library', icon: Images, permission: Permissions.COURSES_READ },
   { to: '/pages', label: 'Pages', icon: FileText, permission: Permissions.PAGES_MANAGE },
@@ -99,16 +127,22 @@ const NAV_ITEMS = [
     icon: Languages,
     permission: Permissions.COURSES_READ,
   },
+  { to: '/app-text', label: 'App text', icon: Type, permission: Permissions.COURSES_READ },
   { to: '/audit-logs', label: 'Audit log', icon: ScrollText, permission: Permissions.AUDIT_READ },
 ]
 
 /** @param {{ onNavigate?: () => void }} props */
 function SidebarNav({ onNavigate }) {
   const me = useMe()
-  const items = NAV_ITEMS.filter((item) => hasPermission(me, item.permission))
+  const support = useSupportSummary().data
+  const badges = { support: support?.open ?? 0 }
+  const items = NAV_ITEMS.filter(
+    (item) =>
+      hasPermission(me, item.permission) && !(item.allCourses && me?.limitedToAssignedCourses),
+  )
   return (
     <nav aria-label="Main" className="grid gap-1 px-3">
-      {items.map(({ to, label, icon: Icon, end }) => (
+      {items.map(({ to, label, icon: Icon, end, badge }) => (
         <NavLink
           key={to}
           to={to}
@@ -124,7 +158,15 @@ function SidebarNav({ onNavigate }) {
           }
         >
           <Icon className="size-4" aria-hidden="true" />
-          {label}
+          <span className="flex-1">{label}</span>
+          {badge && badges[badge] > 0 && (
+            <span
+              className="min-w-5 rounded-full bg-sidebar-primary px-1.5 text-center text-xs font-semibold text-sidebar-primary-foreground tabular-nums"
+              aria-label={`${badges[badge]} waiting`}
+            >
+              {badges[badge]}
+            </span>
+          )}
         </NavLink>
       ))}
     </nav>
@@ -231,7 +273,7 @@ export function AppShell() {
         Skip to content
       </a>
 
-      <aside className="hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:block lg:h-svh">
+      <aside className="hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:block lg:h-screen">
         <SidebarContents />
       </aside>
 

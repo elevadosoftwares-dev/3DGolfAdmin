@@ -49,4 +49,11 @@ describe('attentionItems', () => {
       ['renewals', 'certificate renewal request'],
     ])
   })
+  it('puts help requests first, the late ones separately', () => {
+    const items = attentionItems({ support: { open: 3, waitingOver24h: 1 } })
+    expect(items.map((i) => [i.key, i.count])).toEqual([
+      ['support-late', 1],
+      ['support', 2],
+    ])
+  })
 })

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -9,6 +10,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { FormField, SubmitButton } from '@/components/form'
 import { MobileList, MobileListItem } from '@/components/MobileList'
 import { PageHeader } from '@/components/PageHeader'
+import { ProgressBar } from '@/components/ProgressBar'
 import { EmptyState, ErrorState, TableMessageRow, TableSkeletonRows } from '@/components/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -47,10 +49,11 @@ import {
   useCreateLanguage,
   useDeleteLanguage,
   useMakeDefaultLanguage,
+  useTranslationStatus,
   useUpdateLanguage,
 } from './hooks'
 
-const COLUMNS = 5
+const COLUMNS = 6
 const nameField = (label) =>
   z.string().trim().min(1, `Enter the ${label}`).max(100, 'Use at most 100 characters')
 
@@ -68,6 +71,7 @@ const schema = z.object({
 function LanguageForm({ language, onDone }) {
   const create = useCreateLanguage()
   const update = useUpdateLanguage()
+  const navigate = useNavigate()
   const mutation = language ? update : create
   const {
     register,
@@ -97,7 +101,13 @@ function LanguageForm({ language, onDone }) {
         toast.success('Language updated')
       } else {
         await create.mutateAsync(values)
-        toast.success(`${values.name} added`)
+        toast.success(`${values.name} added`, {
+          description: 'Translate the content and app text before students use it.',
+          action: {
+            label: 'See what to translate',
+            onClick: () => navigate(`/languages/${encodeURIComponent(values.code)}`),
+          },
+        })
       }
       onDone()
     } catch (error) {
@@ -186,6 +196,31 @@ function LanguageBadges({ language }) {
 }
 
 /**
+ * How much is translated into the language, linking to what is missing.
+ * @param {{ language: import('@/api/types').AdminLanguage, status?: import('@/api/types').TranslationStatus, pending: boolean }} props
+ */
+function TranslationProgress({ language, status, pending }) {
+  if (!status) {
+    return pending ? <span className="text-sm text-muted-foreground">…</span> : null
+  }
+  return (
+    <Link
+      to={`/languages/${encodeURIComponent(language.code)}`}
+      className="group grid min-w-36 gap-1 rounded-md py-1 text-sm"
+      aria-label={`${language.name}: ${status.percent}% translated. See what is missing`}
+    >
+      <span className="flex items-baseline justify-between gap-2">
+        <span className="font-medium tabular-nums group-hover:underline">{status.percent}%</span>
+        <span className="text-muted-foreground group-hover:underline">
+          {status.complete ? 'Complete' : 'See missing'}
+        </span>
+      </span>
+      <ProgressBar value={status.percent} label={`${language.name} translated`} />
+    </Link>
+  )
+}
+
+/**
  * @param {{ language: import('@/api/types').AdminLanguage, onEdit: () => void, onDelete: () => void }} props
  */
 function LanguageActions({ language, onEdit, onDelete }) {
@@ -248,6 +283,8 @@ function LanguageActions({ language, onEdit, onDelete }) {
 export function LanguagesPage() {
   const canManage = usePermission(Permissions.LANGUAGES_MANAGE)
   const { data, isPending, isError, error, refetch } = useAdminLanguages()
+  const progress = useTranslationStatus()
+  const statusOf = (code) => progress.data?.find((s) => s.language.code === code)
   const remove = useDeleteLanguage()
   const [editing, setEditing] = useState(
     /** @type {null | 'new' | import('@/api/types').AdminLanguage} */ (null),
@@ -277,7 +314,7 @@ export function LanguagesPage() {
     <>
       <PageHeader
         title="Languages"
-        description="Languages for course content, pages and user preferences."
+        description="Languages for course content, pages and user preferences. Open a language's progress to see what still needs translating."
         actions={
           canManage && (
             <Button onClick={() => setEditing('new')}>
@@ -296,6 +333,11 @@ export function LanguagesPage() {
               </span>
               <span className="text-sm text-muted-foreground">{language.nativeName}</span>
               <LanguageBadges language={language} />
+              <TranslationProgress
+                language={language}
+                status={statusOf(language.code)}
+                pending={progress.isPending}
+              />
             </div>
             {canManage && (
               <LanguageActions
@@ -316,6 +358,7 @@ export function LanguagesPage() {
               <TableHead>Native name</TableHead>
               <TableHead>Code</TableHead>
               <TableHead>Status</TableHead>
+              <TableHead>Translated</TableHead>
               {canManage && (
                 <TableHead className="w-12">
                   <span className="sr-only">Actions</span>
@@ -336,6 +379,13 @@ export function LanguagesPage() {
                   <TableCell className="font-mono">{language.code}</TableCell>
                   <TableCell>
                     <LanguageBadges language={language} />
+                  </TableCell>
+                  <TableCell>
+                    <TranslationProgress
+                      language={language}
+                      status={statusOf(language.code)}
+                      pending={progress.isPending}
+                    />
                   </TableCell>
                   {canManage && (
                     <TableCell>
@@ -358,7 +408,8 @@ export function LanguagesPage() {
           <DialogHeader>
             <DialogTitle>{editing === 'new' ? 'Add language' : 'Edit language'}</DialogTitle>
             <DialogDescription>
-              Content in a language only reaches students once it is translated and published.
+              Content in a language only reaches students once it is translated and published. After
+              adding a language, its progress shows what to translate.
             </DialogDescription>
           </DialogHeader>
           {editing && (

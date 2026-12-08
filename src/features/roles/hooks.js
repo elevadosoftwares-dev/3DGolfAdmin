@@ -78,7 +78,7 @@ export function useUpdateRole() {
   const refresh = useRefresh()
   const upsert = useUpsert()
   return useMutation({
-    /** @param {{ name: string, label?: string, description?: string | null }} vars */
+    /** @param {{ name: string, label?: string, description?: string | null, courseScope?: 'all' | 'assigned' }} vars */
     mutationFn: ({ name, ...body }) => updateRole(name, body),
     onSuccess: (role) => {
       upsert(role)
