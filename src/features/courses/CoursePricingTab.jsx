@@ -26,7 +26,10 @@ const SUPPORTED_CURRENCIES = (import.meta.env.VITE_SUPPORTED_CURRENCIES || 'GBP,
   .map((c) => c.trim().toUpperCase())
   .filter(Boolean)
 
-const newKey = () => crypto.randomUUID()
+// A local key for each price row (React list key only). Not crypto.randomUUID(): browsers
+// only provide that on HTTPS or localhost, so it crashed the page on a plain-HTTP server.
+let rowCounter = 0
+const newKey = () => `row-${++rowCounter}`
 const toRows = (prices) =>
   prices.map((p) => ({
     key: newKey(),
